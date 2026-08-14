@@ -23,22 +23,38 @@ function sheet_(name) {
   return sh;
 }
 
-/** 전체 행을 객체 배열로 읽는다. */
+/**
+ * 전체 행을 객체 배열로 읽는다.
+ * 같은 실행 안에서는 캐시를 쓴다. 대시보드처럼 한 화면에서 여러 시트를 반복해서
+ * 읽는 경우 시트 접근 횟수가 크게 줄어든다. 쓰기가 일어나면 해당 시트 캐시를 버린다.
+ */
+const CACHE_ = {};
+
 function readAll_(name) {
+  if (CACHE_[name]) return CACHE_[name];
+
   const sh = sheet_(name);
   const last = sh.getLastRow();
-  if (last < 2) return [];
+  if (last < 2) { CACHE_[name] = []; return CACHE_[name]; }
+
   const cols = SCHEMA[name].cols;
   const values = sh.getRange(2, 1, last - 1, cols.length).getValues();
-  return values
-    .filter(r => String(r[0]).trim() !== '')
-    .map(r => {
-      const o = {};
-      cols.forEach((c, i) => o[c] = r[i]);
-      o._row = 0; // 아래에서 채움
+
+  // 행 번호를 먼저 매긴 뒤 빈 행을 걸러낸다.
+  // 순서를 바꾸면 중간에 빈 행이 있을 때 _row 가 밀려 엉뚱한 행을 덮어쓴다.
+  CACHE_[name] = values
+    .map((r, i) => {
+      const o = { _row: i + 2 };
+      cols.forEach((c, j) => o[c] = r[j]);
       return o;
     })
-    .map((o, i) => { o._row = i + 2; return o; });
+    .filter(o => String(o[cols[0]]).trim() !== '');
+
+  return CACHE_[name];
+}
+
+function dropCache_(name) {
+  if (name) delete CACHE_[name]; else Object.keys(CACHE_).forEach(k => delete CACHE_[k]);
 }
 
 /** PK로 한 건 조회 */
@@ -71,6 +87,7 @@ function insert_(name, obj) {
     obj.updatedAt = now;
     const row = cols.map(c => obj[c] === undefined ? '' : obj[c]);
     sheet_(name).appendRow(row);
+    dropCache_(name);
     return obj;
   } finally {
     lock.releaseLock();
@@ -89,6 +106,7 @@ function update_(name, id, patch) {
   rec.updatedAt = new Date();
   const values = cols.map(c => rec[c] === undefined ? '' : rec[c]);
   sheet_(name).getRange(rec._row, 1, 1, cols.length).setValues([values]);
+  dropCache_(name);
   return rec;
 }
 
@@ -155,7 +173,9 @@ function checkPhone_(v) {
 /* ---------- 사용자 ---------- */
 
 function currentUser_() {
-  const email = Session.getActiveUser().getEmail();
+  // 도메인 밖 접근 등으로 getActiveUser 가 빈 값을 주는 경우가 있어 실행 계정으로 대체한다.
+  const email = Session.getActiveUser().getEmail() || Session.getEffectiveUser().getEmail();
+  if (!email) throw new Error('로그인 계정을 확인할 수 없습니다. Google Workspace 계정으로 접속해 주세요.');
   const users = readAll_('USERS');
   let u = users.filter(x => x.email === email)[0];
   if (!u) {
