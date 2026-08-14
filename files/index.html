@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <style>
+:root{
+  --card:#fff;--line:#ececf2;--line2:#f4f4f8;
+  --ink:#1f2130;--ink2:#5a5e73;--ink3:#9498ab;
+  --blue:#2f6bff;--blue-s:#eaf0ff;--pink:#ff2e93;
+  --green:#12b886;--green-s:#e6f8f2;--amber:#f5a524;--amber-s:#fef4e2;
+  --red:#f0475b;--red-s:#fdecee;--grey:#c9cdd8;--purple:#7b5cf0;--purple-s:#efeaff;
+  --r:16px;--sh:0 1px 2px rgba(30,32,50,.04),0 8px 24px rgba(30,32,50,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:linear-gradient(160deg,#f8f8fc 0%,#f1f2f8 40%,#eceef6 100%);min-height:100vh;
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:13.5px;color:var(--ink);
+  border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%;background:#fff;outline:0}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+table{border-collapse:collapse;width:100%}
+a{color:var(--blue);text-decoration:none}
+
+.app{display:flex;min-height:100vh}
+.side{width:238px;flex:none;background:#fff;border-right:1px solid var(--line);padding:26px 18px;
+  display:flex;flex-direction:column;gap:5px;position:sticky;top:0;height:100vh}
+.logo{font-size:30px;font-weight:800;letter-spacing:-1.5px;padding:0 8px 4px;color:#111}
+.logo span{color:var(--pink)}
+.logosub{font-size:11.5px;font-weight:700;color:var(--ink3);padding:0 8px 24px}
+.navlabel{font-size:11px;font-weight:700;color:var(--ink3);padding:18px 12px 8px}
+.nav{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:11px;color:var(--ink2);
+  font-weight:600;font-size:14.5px;width:100%;text-align:left;transition:.15s}
+.nav:hover{background:var(--line2);color:var(--ink)}
+.nav.on{background:var(--blue-s);color:var(--blue)}
+.nav i{width:18px;text-align:center;font-style:normal;font-size:15px}
+.nav .cnt{margin-left:auto;font-size:11px;font-weight:700;background:var(--red);color:#fff;border-radius:20px;padding:2px 7px}
+.sidefoot{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;font-size:11.5px;color:var(--ink3);padding-left:12px;line-height:1.6}
+
+.main{flex:1;min-width:0;padding:24px 30px 60px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.h1{font-size:22px;font-weight:800;letter-spacing:-.4px}
+.h1 em{font-style:normal;font-size:13px;font-weight:600;color:var(--ink3);margin-left:10px}
+.gsearch{margin-left:auto;position:relative}
+.gsearch .box{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+  border-radius:12px;padding:4px 14px;box-shadow:var(--sh);width:290px}
+.gsearch input{border:0;padding:8px 0}
+.gres{position:absolute;top:52px;right:0;width:340px;background:#fff;border:1px solid var(--line);
+  border-radius:14px;box-shadow:0 12px 40px rgba(30,32,50,.14);padding:10px;z-index:30;max-height:60vh;overflow:auto}
+.gres .gh{font-size:11px;font-weight:800;color:var(--ink3);padding:10px 12px 6px}
+.gres .gi{padding:9px 12px;border-radius:9px;font-size:13.5px;cursor:pointer}
+.gres .gi:hover{background:var(--line2)}
+.gres .gi em{font-style:normal;color:var(--ink3);font-size:12px;margin-left:6px}
+.user{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);
+  border-radius:40px;padding:6px 8px 6px 16px;box-shadow:var(--sh)}
+.user .em{font-size:13px;font-weight:700}
+.user .ro{font-size:11px;color:var(--ink3)}
+.av{width:34px;height:34px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-weight:700}
+
+.tabs{display:inline-flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:20px;box-shadow:var(--sh);flex-wrap:wrap}
+.tab{padding:8px 18px;border-radius:10px;font-weight:700;font-size:14px;color:var(--ink2)}
+.tab.on{background:var(--blue-s);color:var(--blue)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;box-shadow:var(--sh)}
+.ct{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;margin-bottom:18px}
+.ct .ico{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;background:var(--blue-s);color:var(--blue);flex:none}
+.ct .more{margin-left:auto;font-size:12px;color:var(--ink3);font-weight:600}
+.mb{margin-bottom:18px}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh)}
+.kpi .lb{font-size:13px;color:var(--ink2);font-weight:600}
+.kpi .vl{font-size:28px;font-weight:800;margin-top:8px;letter-spacing:-1px}
+.kpi .vl small{font-size:15px;font-weight:700;margin-left:2px;color:var(--ink2)}
+.kpi .df{font-size:12px;font-weight:700;margin-top:6px;color:var(--ink3)}
+
+.rowline{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line2);font-size:14px;gap:12px}
+.rowline:last-child{border-bottom:0}
+.rowline .k{color:var(--ink2);font-weight:600}
+.rowline .v{font-weight:800;text-align:right}
+.hl{margin-top:14px;background:var(--blue-s);border-radius:12px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between}
+.hl .big{font-size:24px;font-weight:800;color:var(--blue)}
+
+.fn{display:flex;flex-direction:column;gap:10px}
+.fnrow{display:grid;grid-template-columns:100px 1fr 120px;align-items:center;gap:14px}
+.fnrow .nm{font-size:13px;font-weight:700;color:var(--ink2)}
+.bar{height:32px;border-radius:9px;background:var(--line2);overflow:hidden;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;display:flex;align-items:center;padding-left:12px;color:#fff;font-weight:800;font-size:12.5px;font-style:normal}
+.fnrow .am{text-align:right;font-size:13px;font-weight:700;color:var(--ink2)}
+.fnrow .am em{font-style:normal;color:var(--ink3);font-weight:600;font-size:11px;display:block}
+
+.al{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--amber-s);margin-bottom:8px}
+.al.hot{background:var(--red-s)}
+.al .tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;background:var(--amber);color:#fff;flex:none}
+.al.hot .tag{background:var(--red)}
+.al .tx{font-size:13.5px;font-weight:600}
+.al .go{margin-left:auto;font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+
+th{text-align:left;font-size:12.5px;color:var(--ink3);font-weight:700;padding:0 12px 12px;white-space:nowrap}
+td{padding:14px 12px;border-top:1px solid var(--line2);font-size:13.5px;white-space:nowrap}
+tbody tr:hover{background:#fafaff;cursor:pointer}
+td.nm{font-weight:700}
+td.id{font-size:12px;color:var(--ink3);font-weight:700;font-family:ui-monospace,Menlo,monospace}
+td.r{text-align:right;font-weight:800}
+.tblwrap{overflow-x:auto}
+.badge{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:7px;display:inline-block}
+.b-new{background:var(--blue-s);color:var(--blue)}
+.b-run{background:var(--amber-s);color:#b8760a}
+.b-quo{background:var(--purple-s);color:var(--purple)}
+.b-win{background:var(--green-s);color:#0b8f6b}
+.b-lose{background:#f1f2f6;color:var(--ink3)}
+.b-hold{background:var(--red-s);color:var(--red)}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.chip{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 15px;font-size:13px;font-weight:700;color:var(--ink2);box-shadow:var(--sh)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip em{font-style:normal;opacity:.6;margin-left:5px}
+.selw{width:auto;min-width:120px;box-shadow:var(--sh);font-weight:600;color:var(--ink2)}
+.btn{background:var(--blue);color:#fff;font-weight:700;font-size:13px;padding:10px 16px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink2);box-shadow:var(--sh)}
+.btn.warn{background:var(--red)}
+.right{margin-left:auto}
+
+.kb{display:grid;grid-template-columns:repeat(7,minmax(168px,1fr));gap:11px;overflow-x:auto;padding-bottom:6px}
+.kcol{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;box-shadow:var(--sh);min-width:168px}
+.kh{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.kh b{font-size:12.5px}
+.kh span{font-size:11px;font-weight:800;background:var(--line2);color:var(--ink2);border-radius:20px;padding:2px 8px}
+.ksum{font-size:11.5px;color:var(--ink3);font-weight:700;margin-bottom:11px}
+.kcard{border:1px solid var(--line);border-radius:11px;padding:11px;margin-bottom:8px;cursor:pointer;transition:.15s}
+.kcard:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(47,107,255,.1)}
+.kcard .co{font-size:12.5px;font-weight:800;margin-bottom:3px}
+.kcard .ti{font-size:11px;color:var(--ink3);margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kcard .am{font-size:13px;font-weight:800;color:var(--blue)}
+.pill{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--line2);color:var(--ink2);margin-top:7px;display:inline-block}
+.pill.hot{background:var(--red-s);color:var(--red)}
+
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.split31{display:grid;grid-template-columns:1.15fr 1.3fr 1fr;gap:18px}
+.split21{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}
+.stack{display:flex;flex-direction:column;gap:11px}
+.srow{display:grid;grid-template-columns:90px 1fr 105px;align-items:center;gap:12px;font-size:13px}
+.srow .nm{font-weight:700;color:var(--ink2)}
+.srow .rt{text-align:right;font-weight:800}
+.srow .rt em{font-style:normal;font-size:11px;color:var(--ink3);font-weight:600;display:block}
+.tl{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line2)}
+.tl:last-child{border-bottom:0}
+.tl .ic{width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;font-size:13px;background:var(--line2)}
+.tl .bd b{font-weight:800;font-size:13.5px}
+.tl .bd p{margin:3px 0 0;color:var(--ink2);font-size:12.5px}
+.tl .dt{margin-left:auto;font-size:11.5px;color:var(--ink3);font-weight:600;text-align:right;white-space:nowrap}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--ink3)}
+.flow b{background:var(--line2);padding:6px 11px;border-radius:8px;font-weight:700;color:var(--ink2);cursor:pointer}
+.flow b.on{background:var(--blue);color:#fff}
+.flow b.done{background:var(--blue-s);color:var(--blue)}
+.empty{padding:36px;text-align:center;color:var(--ink3);font-size:13px;font-weight:600}
+
+/* modal */
+.dim{position:fixed;inset:0;background:rgba(25,27,40,.38);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:720px;box-shadow:0 24px 70px rgba(20,22,40,.3)}
+.modal.wide{max-width:1000px}
+.mhead{display:flex;align-items:center;gap:10px;padding:20px 24px;border-bottom:1px solid var(--line2)}
+.mhead b{font-size:17px;font-weight:800}
+.mhead .x{margin-left:auto;font-size:20px;color:var(--ink3);padding:0 4px}
+.mbody{padding:22px 24px}
+.mfoot{padding:16px 24px;border-top:1px solid var(--line2);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f.full{grid-column:1/-1}
+.f label{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.f label span{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;
+  padding:12px 20px;border-radius:12px;font-size:13.5px;font-weight:700;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.err{background:var(--red)}
+.loading{padding:60px;text-align:center;color:var(--ink3);font-weight:700}
+.hide{display:none!important}
+@media(max-width:1180px){.split31,.split21,.split2,.form{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){.side{display:none}.main{padding:16px}.gsearch .box{width:170px}}
+*:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo">g<span>oo</span>rm</div>
+    <div class="logosub">영업 CRM</div>
+    <button class="nav on" data-p="dash"><i>▦</i>대시보드</button>
+    <button class="nav" data-p="lead"><i>✉</i>도입문의<span class="cnt hide" id="leadCnt">0</span></button>
+    <button class="nav" data-p="acct"><i>◫</i>고객사</button>
+    <button class="nav" data-p="opp"><i>◈</i>영업관리</button>
+    <button class="nav" data-p="sales"><i>₩</i>매출</button>
+    <div class="navlabel">관리</div>
+    <button class="nav" data-p="set"><i>⚙</i>설정</button>
+    <div class="sidefoot">Apps Script Web App<br><span id="verLabel">v1.0</span></div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div class="h1" id="ptitle">대시보드</div>
+      <div class="gsearch">
+        <div class="box">🔍<input id="gq" placeholder="고객사 · 담당자 · 영업건 · 문의 통합검색" autocomplete="off"></div>
+        <div class="gres hide" id="gres"></div>
+      </div>
+      <div class="user">
+        <div><div class="em" id="uEmail">-</div><div class="ro" id="uRole">-</div></div>
+        <div class="av" id="uAv">·</div>
+      </div>
+    </div>
+    <div id="body"><div class="loading">불러오는 중…</div></div>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<script>
+/* ================= 공통 ================= */
+const S = { boot:null, page:'dash', cache:{} };
+
+function api(fn, ...args){
+  return new Promise((ok, ng)=>{
+    google.script.run.withSuccessHandler(ok).withFailureHandler(e=>{toast(e.message,true);ng(e);})[fn](...args);
+  });
+}
+function toast(msg, err){
+  const el = document.createElement('div');
+  el.className = 'toast' + (err?' err':'');
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 2800);
+}
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const W   = n => (Number(n)||0).toLocaleString('ko-KR');
+const MAN = n => W(Math.round((Number(n)||0)/10000)) + '만원';
+const EOK = n => { n = Number(n)||0; return n >= 100000000 ? (n/100000000).toFixed(1)+'억' : MAN(n); };
+const BG = s => ({'신규':'b-new','초기연락':'b-new','상담':'b-run','소개/옵션안내':'b-run','견적':'b-quo',
+  '계약협의':'b-quo','계약완료':'b-win','운영':'b-win','종료':'b-lose','실패':'b-lose',
+  '잠재':'b-quo','기존':'b-win','휴면':'b-lose','운영예정':'b-new','운영중':'b-win','운영종료':'b-lose',
+  '작성':'b-new','전달':'b-run','수정':'b-quo','최종':'b-win','신규문의':'b-new'}[s] || 'b-lose');
+const tbl = (h, rows) => rows.length
+  ? `<div class="tblwrap"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+  : `<div class="empty">데이터가 없습니다.</div>`;
+const opts = (arr, sel) => arr.map(v=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(v)}</option>`).join('');
+const userOpts = sel => `<option value="">미배정</option>` +
+  S.boot.users.map(u=>`<option value="${u.userId}"${u.userId===sel?' selected':''}>${esc(u.name)}</option>`).join('');
+const val = id => (document.getElementById(id)||{}).value || '';
+
+function donut(data, size=200){
+  const tot = data.reduce((s,d)=>s+d.v,0) || 1, r=76, C=2*Math.PI*r; let off=0;
+  return `<svg viewBox="0 0 210 210" style="width:100%;max-width:${size}px;display:block;margin:0 auto">` +
+    data.map(d=>{const l=d.v/tot*C;
+      const s=`<circle cx="105" cy="105" r="${r}" fill="none" stroke="${d.c}" stroke-width="30"
+        stroke-dasharray="${Math.max(l-2,0)} ${C-l+2}" stroke-dashoffset="${-off}" transform="rotate(-90 105 105)"/>`;
+      off+=l; return s;}).join('') + `</svg>`;
+}
+const PAL = ['#2f6bff','#12b886','#f5a524','#7b5cf0','#f0475b','#c9cdd8','#ff2e93'];
+const legend = d => `<div style="display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;margin-top:18px;font-size:12.5px;color:var(--ink2);font-weight:600">
+  ${d.map(x=>`<span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:3px;background:${x.c};display:inline-block"></i>${esc(x.n)}</span>`).join('')}</div>`;
+
+/* ================= 모달 ================= */
+function modal(title, bodyHtml, footHtml, wide){
+  document.getElementById('modalRoot').innerHTML =
+    `<div class="dim" onclick="if(event.target===this)closeModal()">
+       <div class="modal${wide?' wide':''}">
+         <div class="mhead"><b>${title}</b><button class="x" onclick="closeModal()">×</button></div>
+         <div class="mbody">${bodyHtml}</div>
+         ${footHtml?`<div class="mfoot">${footHtml}</div>`:''}
+       </div></div>`;
+}
+function closeModal(){ document.getElementById('modalRoot').innerHTML=''; }
+
+/* ================= 라우팅 ================= */
+const TITLE = {dash:'대시보드', lead:'도입문의', acct:'고객사', opp:'영업관리', sales:'매출', set:'설정'};
+const PAGE = {};
+
+async function go(p){
+  S.page = p;
+  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on', n.dataset.p===p));
+  document.getElementById('ptitle').textContent = TITLE[p];
+  document.getElementById('body').innerHTML = '<div class="loading">불러오는 중…</div>';
+  try { await PAGE[p](); } catch(e){ document.getElementById('body').innerHTML = `<div class="card"><div class="empty">${esc(e.message)}</div></div>`; }
+  window.scrollTo(0,0);
+}
+function bindTabs(){
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+    t.parentElement.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    document.querySelectorAll('[data-pane]').forEach(p=>p.classList.toggle('hide', p.dataset.pane!==t.dataset.t));
+    if (t.dataset.load) window[t.dataset.load]();
+  });
+}
+
+/* ================= 1. 대시보드 ================= */
+PAGE.dash = async ()=>{
+  const d = await api('getDashboard','all');
+  const k = d.kpi;
+  const maxCnt = Math.max(...d.pipeline.map(p=>p.count), 1);
+  const maxSrc = Math.max(...d.bySource.map(p=>p.inquiry), 1);
+
+  document.getElementById('body').innerHTML = `
+  <div class="tabs">
+    <button class="tab on" data-t="0">영업현황</button>
+    <button class="tab" data-t="1" data-load="loadConversion">전환 분석</button>
+    <button class="tab" data-t="2">Follow-up</button>
+  </div>
+
+  <div data-pane="0">
+    <div class="kpis">
+      <div class="kpi"><div class="lb">이번달 신규문의</div><div class="vl">${k.newLeads}<small>건</small></div><div class="df">수주율 ${k.winRate}%</div></div>
+      <div class="kpi"><div class="lb">진행 중 영업건</div><div class="vl">${k.openOpps}<small>건</small></div><div class="df">가중 예상 ${EOK(k.expectedAmount)}</div></div>
+      <div class="kpi"><div class="lb">이번달 계약완료</div><div class="vl">${k.wonCount}<small>건</small></div><div class="df">올해 매출 ${EOK(k.yearSales)}</div></div>
+      <div class="kpi"><div class="lb">이번달 매출</div><div class="vl">${EOK(k.monthSales)}</div><div class="df">계약 기준 확정 매출</div></div>
+    </div>
+
+    <div class="card mb">
+      <div class="ct"><span class="ico" style="background:var(--red-s);color:var(--red)">!</span>내 할 일</div>
+      ${d.staleLeads.map(l=>`<div class="al hot"><span class="tag">${l.assigned?'미대응':'미배정'}</span>
+        <span class="tx"><b>${esc(l.accountName)}</b> 문의 후 ${l.elapsed}일 경과</span>
+        <span class="go" onclick="openLead('${l.leadId}')">문의 열기 →</span></div>`).join('')}
+      ${d.followUps.map(f=>`<div class="al${f.overdueDays>0?' hot':''}"><span class="tag">${f.overdueDays>0?f.overdueDays+'일 지연':'오늘'}</span>
+        <span class="tx"><b>${esc(f.accountName||'-')}</b> ${esc(f.content)}</span>
+        <span class="go" onclick="${f.opportunityId?`openOpp('${f.opportunityId}')`:`openAccount('${f.accountId}')`}">열기 →</span></div>`).join('')}
+      ${d.endingSoon.map(c=>`<div class="al"><span class="tag">운영종료</span>
+        <span class="tx"><b>${esc(c.accountName)}</b> ${c.daysToEnd}일 뒤 종료 · 재계약 검토</span>
+        <span class="go" onclick="openAccount('${c.accountId}')">고객사 →</span></div>`).join('')}
+      ${(!d.staleLeads.length && !d.followUps.length && !d.endingSoon.length)?'<div class="empty">지금 처리할 일이 없습니다.</div>':''}
+    </div>
+
+    <div class="card mb">
+      <div class="ct"><span class="ico">▤</span>영업 Pipeline<span class="more">건수 / 예상 계약금액</span></div>
+      <div class="fn">${d.pipeline.map((p,i)=>`
+        <div class="fnrow"><div class="nm">${esc(p.stage)}</div>
+          <div class="bar"><i style="width:${Math.max(p.count/maxCnt*100,12)}%;background:${PAL[i%PAL.length]}">${p.count}건</i></div>
+          <div class="am">${p.amount?MAN(p.amount):'—'}<em>예상금액</em></div></div>`).join('')}</div>
+    </div>
+
+    <div class="split2 mb">
+      <div class="card">
+        <div class="ct"><span class="ico" style="background:var(--green-s);color:var(--green)">◕</span>고객 유형별 매출</div>
+        ${d.salesByType.length ? donut(d.salesByType.map((t,i)=>({v:t.amount,c:PAL[i%PAL.length]}))) +
+          legend(d.salesByType.map((t,i)=>({n:t.type+' '+EOK(t.amount),c:PAL[i%PAL.length]})))
+          : '<div class="empty">매출 데이터가 없습니다.</div>'}
+      </div>
+      <div class="card">
+        <div class="ct"><span class="ico">◎</span>유입경로별 전환<span class="more">문의 → 계약</span></div>
+        <div class="stack">${d.bySource.map((s,i)=>`
+          <div class="srow"><div class="nm">${esc(s.source)}</div>
+            <div class="bar" style="height:28px"><i style="width:${Math.max(s.inquiry/maxSrc*100,10)}%;background:${PAL[i%PAL.length]}">문의 ${s.inquiry}</i></div>
+            <div class="rt">${s.rate}%<em>계약 ${s.won}건</em></div></div>`).join('')}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ct"><span class="ico">✉</span>최근 도입문의</div>
+      ${tbl(['문의일','고객사','담당자','유입경로','문의내용','담당 영업','상태'],
+        d.recentLeads.map(l=>`<tr onclick="openLead('${l.leadId}')">
+          <td>${esc(l.inquiryDate)}</td><td class="nm">${esc(l.accountName)}</td><td>${esc(l.contactName)}</td>
+          <td>${esc(l.source)}</td><td>${esc(l.inquiryContent)}</td><td>${esc(l.ownerName||'-')}</td>
+          <td><span class="badge ${BG(l.status)}">${esc(l.status)}</span></td></tr>`))}
+    </div>
+  </div>
+
+  <div data-pane="1" class="hide"><div class="loading">불러오는 중…</div></div>
+
+  <div data-pane="2" class="hide">
+    <div class="split21">
+      <div class="card">
+        <div class="ct"><span class="ico" style="background:var(--amber-s);color:#b8760a">◔</span>최근 활동</div>
+        ${d.recentActivities.map(a=>`<div class="tl">
+          <div class="ic">${a.activityType==='전화'?'📞':a.activityType==='이메일'?'✉️':a.activityType==='미팅'?'👥':'•'}</div>
+          <div class="bd"><b>${esc(a.accountName||'-')} · ${esc(a.activityType)}</b><p>${esc(a.content)}</p>
+            ${a.nextActionDate?`<p style="color:var(--blue);font-weight:700">다음 액션 · ${esc(a.nextActionDate)}</p>`:''}</div>
+          <div class="dt">${esc(a.activityDate)}<br>${esc(a.ownerName)}</div></div>`).join('') || '<div class="empty">활동 기록이 없습니다.</div>'}
+      </div>
+      <div class="card">
+        <div class="ct"><span class="ico" style="background:var(--red-s);color:var(--red)">→</span>Follow-up</div>
+        ${tbl(['고객사','다음 액션','예정일'], d.followUps.map(f=>`<tr onclick="${f.opportunityId?`openOpp('${f.opportunityId}')`:''}">
+          <td class="nm">${esc(f.accountName||'-')}</td><td>${esc(f.content)}</td>
+          <td style="${f.overdueDays>0?'color:var(--red);font-weight:800':''}">${esc(f.nextActionDate)}</td></tr>`))}
+      </div>
+    </div>
+  </div>`;
+  bindTabs();
+  const cnt = d.staleLeads.length;
+  const badge = document.getElementById('leadCnt');
+  badge.textContent = cnt; badge.classList.toggle('hide', !cnt);
+};
+
+async function loadConversion(){
+  const pane = document.querySelector('[data-pane="1"]');
+  if (pane.dataset.done) return;
+  const r = await api('getConversionReport');
+  const maxQ = Math.max(...r.months.map(m=>m.inquiry), 1);
+  pane.dataset.done = '1';
+  pane.innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><div class="lb">문의 → 계약</div><div class="vl">${r.leadToWin}<small>%</small></div></div>
+      <div class="kpi"><div class="lb">견적 → 계약</div><div class="vl">${r.quoteToWin}<small>%</small></div></div>
+      <div class="kpi"><div class="lb">평균 계약 소요일</div><div class="vl">${r.avgDays}<small>일</small></div></div>
+      <div class="kpi"><div class="lb">누적 견적</div><div class="vl">${r.months.reduce((s,m)=>s+m.quote,0)}<small>건</small></div></div>
+    </div>
+    <div class="split2 mb">
+      <div class="card"><div class="ct"><span class="ico">▥</span>월별 문의 · 계약</div>
+        <div class="stack">${r.months.map(m=>`<div class="srow"><div class="nm">${m.month}</div>
+          <div class="bar" style="height:28px"><i style="width:${Math.max(m.inquiry/maxQ*100,8)}%;background:#2f6bff">문의 ${m.inquiry}</i></div>
+          <div class="rt">${m.inquiry?Math.round(m.won/m.inquiry*100):0}%<em>계약 ${m.won}건</em></div></div>`).join('')}</div>
+      </div>
+      <div class="card"><div class="ct"><span class="ico">◈</span>제품별 실적</div>
+        ${tbl(['제품','문의','견적','계약'], r.products.map(p=>`<tr><td class="nm">${esc(p.product)}</td>
+          <td>${p.inquiry}건</td><td>${p.quote}건</td><td>${p.won}건</td></tr>`))}
+      </div>
+    </div>`;
+}
+
+/* ================= 2. 도입문의 ================= */
+PAGE.lead = async ()=>{
+  const [rows, cnt] = await Promise.all([api('listLeads', S.leadFilter||{}), api('leadCounts')]);
+  const f = S.leadFilter || {};
+  document.getElementById('body').innerHTML = `
+  <div class="chips">
+    ${['전체','신규','진행','계약','실패'].map(g=>`<button class="chip ${((f.statusGroup||'전체')===g)?'on':''}"
+      onclick="filterLead('${g}')">${g}<em>${cnt[g]||0}</em></button>`).join('')}
+    <select class="selw" id="fSource" onchange="filterLeadSel()"><option value="">유입경로 전체</option>${opts(S.boot.codes.SOURCE, f.source)}</select>
+    <select class="selw" id="fType" onchange="filterLeadSel()"><option value="">고객유형 전체</option>${opts(S.boot.codes.ACCOUNT_TYPE, f.accountType)}</select>
+    <select class="selw" id="fOwner" onchange="filterLeadSel()"><option value="">담당자 전체</option>${S.boot.users.map(u=>`<option value="${u.userId}"${u.userId===f.ownerId?' selected':''}>${esc(u.name)}</option>`).join('')}</select>
+    <button class="btn right" onclick="newLeadForm()">+ 도입문의 등록</button>
+  </div>
+  <div class="card">
+    <div class="ct"><span class="ico">✉</span>도입문의<span class="more">${rows.length}건</span></div>
+    ${tbl(['문의ID','문의일시','고객사','유형','담당자','유입경로','플랫폼','문의내용','담당 영업','상태'],
+      rows.map(l=>`<tr onclick="openLead('${l.leadId}')">
+        <td class="id">${esc(l.leadId)}</td><td>${esc(l.inquiryDate)}</td><td class="nm">${esc(l.accountName)}</td>
+        <td>${esc(l.accountType)}</td><td>${esc(l.contactName)}</td><td>${esc(l.source)}</td><td>${esc(l.product)}</td>
+        <td>${esc(l.inquiryContent)}</td>
+        <td style="${l.ownerName?'':'color:var(--red);font-weight:800'}">${esc(l.ownerName||'미배정')}</td>
+        <td><span class="badge ${BG(l.status)}">${esc(l.status)}</span></td></tr>`))}
+  </div>`;
+};
+function filterLead(g){ S.leadFilter = Object.assign({}, S.leadFilter, {statusGroup: g==='전체'?'':g}); go('lead'); }
+function filterLeadSel(){
+  S.leadFilter = Object.assign({}, S.leadFilter, {source:val('fSource'), accountType:val('fType'), ownerId:val('fOwner')});
+  go('lead');
+}
+
+function newLeadForm(){
+  modal('도입문의 등록', `
+    <div class="form">
+      <div class="f"><label>회사 / 학교명 <span>*</span></label><input id="nAccName"></div>
+      <div class="f"><label>고객유형</label><select id="nAccType">${opts(S.boot.codes.ACCOUNT_TYPE)}</select></div>
+      <div class="f"><label>담당자명 <span>*</span></label><input id="nName"></div>
+      <div class="f"><label>연락처 <span>*</span></label><input id="nPhone" placeholder="010-1234-5678"></div>
+      <div class="f"><label>이메일 <span>*</span></label><input id="nEmail" placeholder="name@company.com"></div>
+      <div class="f"><label>유입경로</label><select id="nSource">${opts(S.boot.codes.SOURCE)}</select></div>
+      <div class="f"><label>문의 플랫폼</label><input id="nProduct" placeholder="구름EDU"></div>
+      <div class="f"><label>담당 영업</label><select id="nOwner">${userOpts(S.boot.user.userId)}</select></div>
+      <div class="f full"><label>문의내용 <span>*</span></label><textarea id="nContent" rows="3"></textarea></div>
+    </div>`,
+    `<button class="btn ghost" onclick="closeModal()">취소</button><button class="btn" onclick="saveLead()">등록</button>`);
+}
+async function saveLead(){
+  try{
+    await api('createLead', {
+      accountName:val('nAccName'), accountType:val('nAccType'), contactName:val('nName'),
+      phone:val('nPhone'), email:val('nEmail'), source:val('nSource'), product:val('nProduct'),
+      ownerId:val('nOwner'), inquiryContent:val('nContent')
+    });
+    closeModal(); toast('도입문의를 등록했습니다.'); go('lead');
+  }catch(e){}
+}
+
+async function openLead(leadId){
+  const d = await api('getLead', leadId);
+  const l = d.lead;
+  const stages = S.boot.codes.LEAD_STATUS.filter(s=>s!=='실패');
+  const idx = stages.indexOf(l.status);
+  modal(esc(l.accountName) + ' 도입문의', `
+    <div class="split2 mb">
+      <div>
+        <div class="rowline"><span class="k">문의ID</span><span class="v">${esc(l.leadId)}</span></div>
+        <div class="rowline"><span class="k">문의일시</span><span class="v">${esc(l.inquiryDate)}</span></div>
+        <div class="rowline"><span class="k">유입경로 / 플랫폼</span><span class="v">${esc(l.source)} / ${esc(l.product||'-')}</span></div>
+        <div class="rowline"><span class="k">고객유형</span><span class="v">${esc(l.accountType)}</span></div>
+        <div class="rowline"><span class="k">상태</span><span class="v"><span class="badge ${BG(l.status)}">${esc(l.status)}</span>
+          ${l.lostReason?` <span style="color:var(--ink3);font-weight:600">(${esc(l.lostReason)})</span>`:''}</span></div>
+      </div>
+      <div>
+        <div class="rowline"><span class="k">담당자</span><span class="v">${esc(l.contactName)}</span></div>
+        <div class="rowline"><span class="k">연락처</span><span class="v">${esc(l.phone)}</span></div>
+        <div class="rowline"><span class="k">이메일</span><span class="v">${esc(l.email)}</span></div>
+        <div class="rowline"><span class="k">담당 영업</span><span class="v">
+          <select id="lOwner" style="width:130px" onchange="assignLead('${l.leadId}')">${userOpts(l.ownerId)}</select></span></div>
+        <div class="rowline"><span class="k">연결</span><span class="v">
+          ${l.accountId?`<a onclick="closeModal();openAccount('${l.accountId}')">${esc(l.accountId)}</a>`:'<span style="color:var(--ink3)">미전환</span>'}
+          ${l.opportunityId?` / <a onclick="closeModal();openOpp('${l.opportunityId}')">${esc(l.opportunityId)}</a>`:''}</span></div>
+      </div>
+    </div>
+    <div class="rowline" style="border:0"><span class="k">문의내용</span></div>
+    <div style="background:var(--line2);border-radius:12px;padding:14px;font-size:13.5px;line-height:1.7;white-space:pre-wrap">${esc(l.inquiryContent)}</div>
+    <div style="margin-top:18px" class="flow">
+      ${stages.map((s,i)=>`<b class="${i<idx?'done':i===idx?'on':''}" onclick="setLeadStatus('${l.leadId}','${s}')">${s}</b>`).join('→')}
+    </div>
+    <div style="margin-top:18px">
+      <div class="ct" style="font-size:14px"><span class="ico">◔</span>활동이력</div>
+      ${d.activities.length ? d.activities.map(a=>`<div class="tl"><div class="ic">•</div>
+        <div class="bd"><b>${esc(a.activityType)} · ${esc(a.result||'')}</b><p>${esc(a.content)}</p></div>
+        <div class="dt">${esc(a.activityDate)}</div></div>`).join('') : '<div class="empty">기록된 활동이 없습니다.</div>'}
+    </div>`,
+    `<button class="btn ghost" onclick="activityForm({leadId:'${l.leadId}',accountId:'${l.accountId||''}'})">연락 기록</button>
+     ${l.opportunityId?'':`<button class="btn" onclick="convertForm('${l.leadId}')">영업건 생성 / 고객사 연결</button>`}
+     <button class="btn warn ghost" style="color:var(--red)" onclick="loseLeadForm('${l.leadId}')">실패 처리</button>`, true);
+}
+
+async function assignLead(leadId){
+  await api('assignLead', leadId, val('lOwner'));
+  toast('담당 영업을 배정했습니다.'); openLead(leadId);
+}
+async function setLeadStatus(leadId, status){
+  await api('updateLeadStatus', leadId, status, '');
+  toast('상태를 변경했습니다.'); openLead(leadId);
+}
+function loseLeadForm(leadId){
+  modal('실패 처리', `<div class="form"><div class="f full"><label>실패 사유 <span>*</span></label>
+    <select id="lostReason">${opts(S.boot.codes.LOST_REASON)}</select></div></div>`,
+    `<button class="btn ghost" onclick="openLead('${leadId}')">취소</button>
+     <button class="btn warn" onclick="doLoseLead('${leadId}')">실패로 저장</button>`);
+}
+async function doLoseLead(leadId){
+  await api('updateLeadStatus', leadId, '실패', val('lostReason'));
+  closeModal(); toast('실패 처리했습니다.'); go('lead');
+}
+
+/* 문의 → 고객사/영업건 전환 (중복 확인 포함) */
+async function convertForm(leadId){
+  const d = await api('getLead', leadId);
+  const l = d.lead;
+  const dup = await api('checkDuplicateAccount', l.accountName, l.email);
+  modal('고객사 연결 · 영업건 생성', `
+    ${dup.length ? `<div class="al"><span class="tag">중복</span><span class="tx">
+      같은 이름 또는 같은 메일 도메인의 고객사가 이미 있습니다.</span></div>
+      <div class="f full" style="margin:12px 0 18px"><label>기존 고객사 선택</label>
+        <select id="cvAcc">${dup.map(a=>`<option value="${a.accountId}">${esc(a.accountName)} (${esc(a.accountType)} · ${esc(a.customerStatus)})</option>`).join('')}</select></div>`
+      : `<div class="al"><span class="tag">신규</span><span class="tx">
+        <b>${esc(l.accountName)}</b> 를 새 고객사로 등록합니다.</span></div><input type="hidden" id="cvAcc">`}
+    <div class="form" style="margin-top:16px">
+      <div class="f full"><label>영업건명</label><input id="cvName" value="${esc(l.accountName + ' ' + (l.product||'플랫폼') + ' 도입')}"></div>
+      <div class="f"><label>예상 계약금액</label><input id="cvAmt" type="number" placeholder="0"></div>
+      <div class="f"><label>예상 계약일</label><input id="cvDate" type="date"></div>
+    </div>`,
+    `<button class="btn ghost" onclick="openLead('${leadId}')">취소</button>
+     ${dup.length?`<button class="btn ghost" onclick="doConvert('${leadId}','new')">새 고객사로 등록</button>`:''}
+     <button class="btn" onclick="doConvert('${leadId}','${dup.length?'link':'new'}')">${dup.length?'기존 고객사 연결':'생성'}</button>`);
+}
+async function doConvert(leadId, mode){
+  const r = await api('convertLead', leadId, {
+    mode: mode, accountId: val('cvAcc'), oppName: val('cvName'),
+    expectedAmount: val('cvAmt'), expectedCloseDate: val('cvDate')
+  });
+  closeModal(); toast('영업건을 생성했습니다.'); openOpp(r.opportunityId);
+}
+
+/* 활동 등록 */
+function activityForm(ctx){
+  modal('활동 기록', `
+    <div class="form">
+      <div class="f"><label>활동유형 <span>*</span></label><select id="aType">${opts(S.boot.codes.ACTIVITY_TYPE)}</select></div>
+      <div class="f"><label>결과</label><select id="aResult">${opts(S.boot.codes.ACTIVITY_RESULT)}</select></div>
+      <div class="f"><label>활동일시</label><input id="aDate" type="date"></div>
+      <div class="f"><label>다음 액션일</label><input id="aNext" type="date"></div>
+      <div class="f full"><label>내용 <span>*</span></label><textarea id="aContent" rows="3"></textarea></div>
+    </div>
+    <p style="margin:12px 0 0;font-size:12.5px;color:var(--ink3)">부재였다면 다음 액션일을 꼭 남겨 주세요. 대시보드 Follow-up에 표시됩니다.</p>`,
+    `<button class="btn ghost" onclick="closeModal()">취소</button>
+     <button class="btn" onclick='saveActivity(${JSON.stringify(ctx)})'>저장</button>`);
+}
+async function saveActivity(ctx){
+  try{
+    await api('createActivity', Object.assign({}, ctx, {
+      activityType:val('aType'), result:val('aResult'), content:val('aContent'),
+      activityDate:val('aDate'), nextActionDate:val('aNext')
+    }));
+    closeModal(); toast('활동을 기록했습니다.');
+    if (ctx.opportunityId) openOpp(ctx.opportunityId);
+    else if (ctx.leadId) openLead(ctx.leadId);
+    else if (ctx.accountId) openAccount(ctx.accountId);
+  }catch(e){}
+}
+
+/* ================= 3. 고객사 ================= */
+PAGE.acct = async ()=>{
+  const f = S.acctFilter || {};
+  const [rows, cnt] = await Promise.all([api('listAccounts', f), api('accountCounts')]);
+  document.getElementById('body').innerHTML = `
+  <div class="chips">
+    ${['전체','잠재','기존','휴면'].map(g=>`<button class="chip ${((f.customerStatus||'전체')===g)?'on':''}"
+      onclick="filterAcct('${g}')">${g}<em>${cnt[g]||0}</em></button>`).join('')}
+    <button class="btn right" onclick="newAccountForm()">+ 고객사 등록</button>
+  </div>
+  <div class="card">
+    <div class="ct"><span class="ico">◫</span>고객사<span class="more">누적 금액은 계약·매출에서 자동 집계</span></div>
+    ${tbl(['고객사ID','고객사명','유형','상태','담당 영업','최근 접점','진행 영업건','계약','누적 계약금액','누적 매출'],
+      rows.map(a=>`<tr onclick="openAccount('${a.accountId}')">
+        <td class="id">${esc(a.accountId)}</td><td class="nm">${esc(a.accountName)}</td><td>${esc(a.accountType)}</td>
+        <td><span class="badge ${BG(a.customerStatus)}">${esc(a.customerStatus)}</span></td>
+        <td>${esc(a.ownerName||'-')}</td><td>${esc(a.lastContactDate||'-')}</td>
+        <td>${a.openOppCount}건</td><td>${a.contractCount}건</td>
+        <td class="r">${a.totalContractAmount?W(a.totalContractAmount)+'원':'—'}</td>
+        <td class="r">${a.totalSales?W(a.totalSales)+'원':'—'}</td></tr>`))}
+  </div>`;
+};
+function filterAcct(g){ S.acctFilter = {customerStatus: g==='전체'?'':g}; go('acct'); }
+
+function newAccountForm(){
+  modal('고객사 등록', `
+    <div class="form">
+      <div class="f"><label>고객사명 <span>*</span></label><input id="acName"></div>
+      <div class="f"><label>고객유형 <span>*</span></label><select id="acType">${opts(S.boot.codes.ACCOUNT_TYPE)}</select></div>
+      <div class="f"><label>사업자번호</label><input id="acBiz"></div>
+      <div class="f"><label>대표번호</label><input id="acPhone"></div>
+      <div class="f"><label>홈페이지</label><input id="acWeb"></div>
+      <div class="f"><label>고객상태</label><select id="acStatus">${opts(S.boot.codes.CUSTOMER_STATUS)}</select></div>
+      <div class="f full"><label>주소</label><input id="acAddr"></div>
+    </div>`,
+    `<button class="btn ghost" onclick="closeModal()">취소</button><button class="btn" onclick="saveAccount(false)">등록</button>`);
+}
+async function saveAccount(force){
+  const r = await api('createAccount', {
+    accountName:val('acName'), accountType:val('acType'), businessNumber:val('acBiz'),
+    phone:val('acPhone'), website:val('acWeb'), address:val('acAddr'),
+    customerStatus:val('acStatus'), force:force
+  });
+  if (r.duplicated){
+    if (confirm(r.accounts.map(a=>a.accountName).join(', ') + ' 가 이미 등록되어 있습니다.\n새 고객사로 등록할까요?')) saveAccount(true);
+    return;
+  }
+  closeModal(); toast('고객사를 등록했습니다.'); go('acct');
+}
+
+async function openAccount(accountId){
+  const d = await api('getAccount', accountId);
+  const a = d.account, s = d.summary;
+  const years = Object.keys(s.salesByYear).sort();
+  modal(esc(a.accountName), `
+    <div class="split31 mb">
+      <div>
+        <div class="ct" style="font-size:13px">기본정보</div>
+        <div class="rowline"><span class="k">고객사ID</span><span class="v">${esc(a.accountId)}</span></div>
+        <div class="rowline"><span class="k">유형 / 상태</span><span class="v">${esc(a.accountType)} · <span class="badge ${BG(a.customerStatus)}">${esc(a.customerStatus)}</span></span></div>
+        <div class="rowline"><span class="k">대표번호</span><span class="v">${esc(a.phone||'-')}</span></div>
+        <div class="rowline"><span class="k">홈페이지</span><span class="v">${esc(a.website||'-')}</span></div>
+        <div class="rowline"><span class="k">최근 접점</span><span class="v">${esc(a.lastContactDate||'-')}</span></div>
+      </div>
+      <div>
+        <div class="ct" style="font-size:13px">담당자 <span class="more">${d.contacts.length}명</span></div>
+        ${d.contacts.map(c=>`<div class="rowline"><span class="k">${esc(c.name)} ${esc(c.position||'')}</span>
+          <span class="v" style="font-weight:600;color:${c.isPrimary===true?'var(--blue)':'var(--ink3)'}">${c.isPrimary===true?'대표':'실무'} · ${esc(c.email||'')}</span></div>`).join('')
+          || '<div class="empty" style="padding:16px">담당자가 없습니다.</div>'}
+      </div>
+      <div>
+        <div class="ct" style="font-size:13px">영업 현황</div>
+        <div class="rowline"><span class="k">누적 문의</span><span class="v">${s.leadCount}건</span></div>
+        <div class="rowline"><span class="k">진행 영업건</span><span class="v">${s.openOppCount}건</span></div>
+        <div class="rowline"><span class="k">계약</span><span class="v">${s.contractCount}건</span></div>
+        <div class="hl"><b>누적 매출</b><span class="big">${EOK(s.totalSales)}</span></div>
+      </div>
+    </div>
+    ${years.length?`<div class="rowline" style="border:0"><span class="k">연도별 매출</span>
+      <span class="v" style="font-weight:600">${years.map(y=>y+'년 '+MAN(s.salesByYear[y])).join(' · ')}</span></div>`:''}
+    <div class="split2" style="margin-top:8px">
+      <div>
+        <div class="ct" style="font-size:14px"><span class="ico">◈</span>영업건</div>
+        ${tbl(['영업건','단계','금액'], d.opportunities.map(o=>`<tr onclick="closeModal();openOpp('${o.opportunityId}')">
+          <td class="nm">${esc(o.name)}</td><td><span class="badge ${BG(o.stage)}">${esc(o.stage)}</span></td>
+          <td class="r">${MAN(o.finalAmount||o.expectedAmount)}</td></tr>`))}
+      </div>
+      <div>
+        <div class="ct" style="font-size:14px"><span class="ico">◔</span>최근 활동</div>
+        ${d.activities.slice(0,6).map(x=>`<div class="tl"><div class="ic">•</div>
+          <div class="bd"><b>${esc(x.activityType)}</b><p>${esc(x.content)}</p></div>
+          <div class="dt">${esc(String(x.activityDate).slice(0,10))}</div></div>`).join('') || '<div class="empty">활동 없음</div>'}
+      </div>
+    </div>`,
+    `<button class="btn ghost" onclick="activityForm({accountId:'${accountId}'})">활동 기록</button>
+     <button class="btn" onclick="newOppForm('${accountId}')">+ 영업건 등록</button>`, true);
+}
+
+/* ================= 4. 영업관리 ================= */
+PAGE.opp = async ()=>{
+  document.getElementById('body').innerHTML = `
+  <div class="tabs">
+    <button class="tab on" data-t="0">Pipeline</button>
+    <button class="tab" data-t="1" data-load="loadOppList">영업건 목록</button>
+    <button class="tab" data-t="2" data-load="loadQuotes">견적</button>
+    <button class="tab" data-t="3" data-load="loadContracts">계약 / 운영</button>
+  </div>
+  <div data-pane="0"><div class="loading">불러오는 중…</div></div>
+  <div data-pane="1" class="hide"><div class="loading">불러오는 중…</div></div>
+  <div data-pane="2" class="hide"><div class="loading">불러오는 중…</div></div>
+  <div data-pane="3" class="hide"><div class="loading">불러오는 중…</div></div>`;
+  bindTabs();
+
+  const cols = await api('getPipeline', {});
+  document.querySelector('[data-pane="0"]').innerHTML = `
+    <div class="chips">
+      <button class="chip on" onclick="reloadPipeline('')">전체 담당</button>
+      <button class="chip" onclick="reloadPipeline('${S.boot.user.userId}')">내 영업건</button>
+      <button class="btn right" onclick="newOppForm('')">+ 영업건 등록</button>
+    </div>
+    <div class="kb" id="kb">${pipelineHtml(cols)}</div>`;
+};
+const pipelineHtml = cols => cols.map(c=>`
+  <div class="kcol"><div class="kh"><b>${esc(c.stage)}</b><span>${c.count}</span></div>
+    <div class="ksum">${c.amount?MAN(c.amount):'—'}</div>
+    ${c.items.map(o=>`<div class="kcard" onclick="openOpp('${o.opportunityId}')">
+      <div class="co">${esc(o.accountName)}</div><div class="ti">${esc(o.name)}</div>
+      <div class="am">${MAN(o.expectedAmount)}</div>
+      <span class="pill">${esc(o.ownerName||'미배정')}</span></div>`).join('')
+      || '<div style="padding:14px 0;text-align:center;color:var(--ink3);font-size:11.5px;font-weight:600">—</div>'}
+  </div>`).join('');
+async function reloadPipeline(ownerId){
+  document.querySelectorAll('[data-pane="0"] .chip').forEach(c=>c.classList.toggle('on', c.textContent.indexOf(ownerId?'내':'전체')>=0));
+  const cols = await api('getPipeline', ownerId?{ownerId:ownerId}:{});
+  document.getElementById('kb').innerHTML = pipelineHtml(cols);
+}
+
+async function loadOppList(){
+  const pane = document.querySelector('[data-pane="1"]');
+  const rows = await api('listOpportunities', {});
+  pane.innerHTML = `<div class="card"><div class="ct"><span class="ico">◈</span>영업건 목록<span class="more">${rows.length}건</span></div>
+    ${tbl(['영업건ID','고객사','영업건명','제품','단계','확도','담당','예상금액','가중금액','예상 계약일'],
+      rows.map(o=>`<tr onclick="openOpp('${o.opportunityId}')">
+        <td class="id">${esc(o.opportunityId)}</td><td class="nm">${esc(o.accountName)}</td><td>${esc(o.name)}</td>
+        <td>${esc(o.product||'-')}</td><td><span class="badge ${BG(o.stage)}">${esc(o.stage)}</span></td>
+        <td>${o.probability}%</td><td>${esc(o.ownerName||'-')}</td>
+        <td class="r">${W(o.expectedAmount)}원</td><td class="r">${W(o.weightedAmount)}원</td>
+        <td>${esc(o.expectedCloseDate||'-')}</td></tr>`))}</div>`;
+}
+
+function newOppForm(accountId){
+  api('listAccounts', {}).then(accs=>{
+    modal('영업건 등록', `
+      <div class="form">
+        <div class="f full"><label>고객사 <span>*</span></label><select id="oAcc">
+          ${accs.map(a=>`<option value="${a.accountId}"${a.accountId===accountId?' selected':''}>${esc(a.accountName)}</option>`).join('')}</select></div>
+        <div class="f full"><label>영업건명 <span>*</span></label><input id="oName" placeholder="2026 하반기 플랫폼 도입"></div>
+        <div class="f"><label>제품 / 서비스</label><input id="oProduct"></div>
+        <div class="f"><label>영업단계</label><select id="oStage">${opts(S.boot.codes.OPP_STAGE.slice(0,6))}</select></div>
+        <div class="f"><label>예상 계약금액</label><input id="oAmt" type="number"></div>
+        <div class="f"><label>예상 계약일</label><input id="oDate" type="date"></div>
+        <div class="f full"><label>메모</label><textarea id="oMemo" rows="2"></textarea></div>
+      </div>`,
+      `<button class="btn ghost" onclick="closeModal()">취소</button><button class="btn" onclick="saveOpp()">등록</button>`);
+  });
+}
+async function saveOpp(){
+  const o = await api('createOpportunity', {
+    accountId:val('oAcc'), name:val('oName'), product:val('oProduct'), stage:val('oStage'),
+    expectedAmount:val('oAmt'), expectedCloseDate:val('oDate'), memo:val('oMemo')
+  });
+  closeModal(); toast('영업건을 등록했습니다.'); openOpp(o.opportunityId);
+}
+
+async function openOpp(opportunityId){
+  const d = await api('getOpportunity', opportunityId);
+  const o = d.opportunity, stages = S.boot.codes.OPP_STAGE;
+  const idx = stages.indexOf(o.stage);
+  modal(esc(o.name), `
+    <div class="split31 mb">
+      <div>
+        <div class="rowline"><span class="k">영업건ID</span><span class="v">${esc(o.opportunityId)}</span></div>
+        <div class="rowline"><span class="k">고객사</span><span class="v">${d.account?`<a onclick="closeModal();openAccount('${d.account.accountId}')">${esc(d.account.accountName)}</a>`:'-'}</span></div>
+        <div class="rowline"><span class="k">대표 담당자</span><span class="v">${d.contact?esc(d.contact.name):'-'}</span></div>
+        <div class="rowline"><span class="k">최초 문의</span><span class="v">${o.leadId?`<a onclick="closeModal();openLead('${o.leadId}')">${esc(o.leadId)}</a>`:'-'}</span></div>
+      </div>
+      <div>
+        <div class="rowline"><span class="k">제품</span><span class="v">${esc(o.product||'-')}</span></div>
+        <div class="rowline"><span class="k">예상 계약금액</span><span class="v">${W(o.expectedAmount)}원</span></div>
+        <div class="rowline"><span class="k">확도</span><span class="v">${d.probability}%</span></div>
+        <div class="rowline"><span class="k">예상 계약일</span><span class="v">${esc(o.expectedCloseDate||'-')}</span></div>
+      </div>
+      <div>
+        <div class="rowline"><span class="k">단계</span><span class="v"><span class="badge ${BG(o.stage)}">${esc(o.stage)}</span></span></div>
+        <div class="rowline"><span class="k">최종 계약금액</span><span class="v">${o.finalAmount?W(o.finalAmount)+'원':'-'}</span></div>
+        <div class="rowline"><span class="k">실제 계약일</span><span class="v">${esc(o.closeDate||'-')}</span></div>
+        <div class="rowline"><span class="k">결과</span><span class="v">${o.result===true?'성공':o.result===false?'실패 ('+esc(o.lostReason)+')':'진행 중'}</span></div>
+      </div>
+    </div>
+
+    <div class="flow mb">${stages.map((s,i)=>
+      `<b class="${i<idx?'done':i===idx?'on':''}" onclick="moveStage('${o.opportunityId}','${s}')">${s}</b>`).join('→')}</div>
+
+    <div class="split2">
+      <div>
+        <div class="ct" style="font-size:14px"><span class="ico">▤</span>견적 <span class="more">${d.quotes.length}차</span></div>
+        ${tbl(['견적번호','견적일','수량','견적금액','상태'], d.quotes.map(q=>`<tr>
+          <td class="nm">${esc(q.quoteNumber)}</td><td>${esc(q.quoteDate)}</td><td>${W(q.quantity)}</td>
+          <td class="r">${W(q.totalAmount)}원</td>
+          <td><span class="badge ${BG(q.status)}">${esc(q.status)}</span></td></tr>`))}
+        <div style="margin-top:12px"><button class="btn ghost" onclick="quoteForm('${o.opportunityId}')">+ 견적 생성</button></div>
+      </div>
+      <div>
+        <div class="ct" style="font-size:14px"><span class="ico">◔</span>활동이력</div>
+        ${d.activities.slice(0,6).map(a=>`<div class="tl"><div class="ic">•</div>
+          <div class="bd"><b>${esc(a.activityType)} · ${esc(a.result||'')}</b><p>${esc(a.content)}</p></div>
+          <div class="dt">${esc(String(a.activityDate).slice(0,10))}</div></div>`).join('') || '<div class="empty">활동 없음</div>'}
+      </div>
+    </div>`,
+    `<button class="btn ghost" onclick="activityForm({opportunityId:'${o.opportunityId}',accountId:'${o.accountId}'})">활동 기록</button>
+     ${d.contract?`<button class="btn ghost" onclick="operationForm('${d.contract.contractId}')">운영 정보</button>`
+                 :`<button class="btn" onclick="contractForm('${o.opportunityId}',${o.expectedAmount||0})">계약 등록</button>`}
+     <button class="btn ghost" style="color:var(--red)" onclick="loseOppForm('${o.opportunityId}')">실패 처리</button>`, true);
+}
+
+async function moveStage(oppId, stage){
+  if (stage === '계약완료'){ toast('계약 등록으로 처리해 주세요.', true); return; }
+  await api('changeStage', oppId, stage, {});
+  toast('단계를 변경했습니다.'); openOpp(oppId);
+}
+function loseOppForm(oppId){
+  modal('실패 처리', `<div class="form"><div class="f full"><label>실패 사유 <span>*</span></label>
+    <select id="oLost">${opts(S.boot.codes.LOST_REASON)}</select></div></div>`,
+    `<button class="btn ghost" onclick="openOpp('${oppId}')">취소</button>
+     <button class="btn warn" onclick="doLoseOpp('${oppId}')">실패로 저장</button>`);
+}
+async function doLoseOpp(oppId){
+  await api('loseOpportunity', oppId, val('oLost'));
+  closeModal(); toast('실패 처리했습니다.'); go('opp');
+}
+
+/* 견적 */
+function quoteForm(oppId){
+  const prods = S.boot.products;
+  modal('견적 생성', `
+    <div class="form">
+      <div class="f"><label>상품 <span>*</span></label><select id="qProduct" onchange="fillUnitPrice()">
+        ${prods.map((p,i)=>`<option value="${esc(p.productName)}" data-op="${esc(p.option)}" data-up="${p.unitPrice}">${esc(p.productName)} · ${esc(p.option)}</option>`).join('')}</select></div>
+      <div class="f"><label>옵션</label><input id="qOption" value="${prods[0]?esc(prods[0].option):''}"></div>
+      <div class="f"><label>수량(사용인원) <span>*</span></label><input id="qQty" type="number" value="100" oninput="previewQuote()"></div>
+      <div class="f"><label>단가 <span>*</span></label><input id="qUp" type="number" value="${prods[0]?prods[0].unitPrice:0}" oninput="previewQuote()"></div>
+      <div class="f"><label>할인율 (%)</label><input id="qDc" type="number" value="0" oninput="previewQuote()"></div>
+      <div class="f"><label>견적일</label><input id="qDate" type="date"></div>
+      <div class="f full"><label>비고</label><input id="qNote" placeholder="고객사 요청사항"></div>
+    </div>
+    <div class="hl" style="flex-direction:column;align-items:stretch;gap:8px" id="qPreview"></div>`,
+    `<button class="btn ghost" onclick="openOpp('${oppId}')">취소</button>
+     <button class="btn" onclick="saveQuote('${oppId}')">저장</button>`);
+  previewQuote();
+}
+function fillUnitPrice(){
+  const el = document.getElementById('qProduct');
+  const op = el.selectedOptions[0];
+  document.getElementById('qOption').value = op.dataset.op;
+  document.getElementById('qUp').value = op.dataset.up;
+  previewQuote();
+}
+function previewQuote(){
+  const qty = Number(val('qQty'))||0, up = Number(val('qUp'))||0, dc = Number(val('qDc'))||0;
+  const supply = Math.round(qty*up*(1-dc/100)), vat = Math.round(supply*0.1);
+  document.getElementById('qPreview').innerHTML = `
+    <div style="display:flex;justify-content:space-between"><b>공급가액</b><span>${W(supply)}원</span></div>
+    <div style="display:flex;justify-content:space-between"><b>부가세</b><span>${W(vat)}원</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><b>총액</b><span class="big">${W(supply+vat)}원</span></div>`;
+}
+async function saveQuote(oppId){
+  await api('createQuote', {
+    opportunityId:oppId, product:val('qProduct'), option:val('qOption'), quantity:val('qQty'),
+    unitPrice:val('qUp'), discountRate:val('qDc'), quoteDate:val('qDate'), note:val('qNote')
+  });
+  closeModal(); toast('견적을 저장했습니다.'); openOpp(oppId);
+}
+
+async function loadQuotes(){
+  const rows = await api('listQuotes', {});
+  document.querySelector('[data-pane="2"]').innerHTML = `
+    <div class="card"><div class="ct"><span class="ico">▤</span>견적<span class="more">${rows.length}건</span></div>
+    ${tbl(['견적ID','견적번호','고객사','영업건','상품','수량','단가','할인','공급가액','부가세','견적금액','상태','문서'],
+      rows.map(q=>`<tr>
+        <td class="id">${esc(q.quoteId)}</td><td>${esc(q.quoteNumber)}</td><td class="nm">${esc(q.accountName)}</td>
+        <td>${esc(q.opportunityName)}</td><td>${esc(q.product)} ${esc(q.option||'')}</td>
+        <td>${W(q.quantity)}</td><td>${W(q.unitPrice)}원</td><td>${q.discountRate}%</td>
+        <td class="r">${W(q.supplyAmount)}원</td><td class="r">${W(q.vat)}원</td><td class="r">${W(q.totalAmount)}원</td>
+        <td><select class="selw" style="min-width:96px" onchange="setQuoteStatus('${q.quoteId}',this.value)">${opts(S.boot.codes.QUOTE_STATUS, q.status)}</select></td>
+        <td>${q.driveUrl?`<a href="${esc(q.driveUrl)}" target="_blank">PDF ↗</a>`
+             :`<a onclick="makeQuoteDoc('${q.quoteId}')">생성</a>`}</td></tr>`))}
+    </div>`;
+}
+async function setQuoteStatus(quoteId, status){
+  await api('updateQuoteStatus', quoteId, status); toast('견적상태를 변경했습니다.'); loadQuotes();
+}
+async function makeQuoteDoc(quoteId){
+  try { const r = await api('generateQuoteDoc', quoteId); toast('견적서를 만들었습니다.'); window.open(r.url,'_blank'); loadQuotes(); }
+  catch(e){}
+}
+
+/* 계약 · 운영 */
+function contractForm(oppId, amount){
+  modal('계약 등록', `
+    <div class="form">
+      <div class="f"><label>계약일 <span>*</span></label><input id="ctDate" type="date"></div>
+      <div class="f"><label>계약금액 (VAT 별도) <span>*</span></label><input id="ctAmt" type="number" value="${amount||0}"></div>
+      <div class="f"><label>운영 시작일</label><input id="ctStart" type="date"></div>
+      <div class="f"><label>운영 종료일</label><input id="ctEnd" type="date"></div>
+      <div class="f"><label>이용 인원</label><input id="ctUser" type="number"></div>
+      <div class="f"><label>이용 서비스</label><input id="ctSvc"></div>
+      <div class="f full"><label>계약서 Drive URL</label><input id="ctUrl" placeholder="https://drive.google.com/..."></div>
+    </div>
+    <p style="margin:12px 0 0;font-size:12.5px;color:var(--ink3)">저장하면 영업건이 계약완료로 바뀌고 매출 데이터가 생성됩니다.</p>`,
+    `<button class="btn ghost" onclick="openOpp('${oppId}')">취소</button>
+     <button class="btn" onclick="saveContract('${oppId}')">계약 저장</button>`);
+}
+async function saveContract(oppId){
+  await api('createContract', {
+    opportunityId:oppId, contractDate:val('ctDate'), contractAmount:val('ctAmt'),
+    startDate:val('ctStart'), endDate:val('ctEnd'), userCount:val('ctUser'),
+    service:val('ctSvc'), driveUrl:val('ctUrl')
+  });
+  closeModal(); toast('계약을 등록했습니다.'); go('opp');
+}
+function operationForm(contractId){
+  modal('운영 정보', `
+    <div class="form">
+      <div class="f"><label>운영 상태</label><select id="opStatus">${opts(S.boot.codes.OPERATION_STATUS)}</select></div>
+      <div class="f"><label>운영 담당자</label><input id="opMgr"></div>
+      <div class="f"><label>운영 시작일</label><input id="opStart" type="date"></div>
+      <div class="f"><label>운영 종료일</label><input id="opEnd" type="date"></div>
+      <div class="f"><label>이용 인원</label><input id="opUser" type="number"></div>
+      <div class="f"><label>이용 서비스</label><input id="opSvc"></div>
+      <div class="f full"><label>운영 메모</label><textarea id="opNote" rows="2"></textarea></div>
+    </div>`,
+    `<button class="btn ghost" onclick="closeModal()">취소</button>
+     <button class="btn" onclick="saveOperation('${contractId}')">저장</button>`);
+}
+async function saveOperation(contractId){
+  await api('updateOperation', contractId, {
+    operationStatus:val('opStatus'), operationManager:val('opMgr'), startDate:val('opStart'),
+    endDate:val('opEnd'), userCount:val('opUser'), service:val('opSvc'), note:val('opNote')
+  });
+  closeModal(); toast('운영 정보를 저장했습니다.'); loadContracts();
+}
+async function loadContracts(){
+  const [rows, cnt] = await Promise.all([api('listContracts', {}), api('contractCounts')]);
+  document.querySelector('[data-pane="3"]').innerHTML = `
+    <div class="chips">${['전체','운영예정','운영중','운영종료'].map(g=>`<span class="chip">${g}<em>${cnt[g]||0}</em></span>`).join('')}</div>
+    <div class="card"><div class="ct"><span class="ico" style="background:var(--green-s);color:var(--green)">✓</span>계약 / 운영</div>
+    ${tbl(['계약ID','계약번호','고객사','영업건','계약일','계약금액','부가세','총액','운영기간','인원','운영 담당','운영상태','계약서'],
+      rows.map(c=>`<tr onclick="operationForm('${c.contractId}')">
+        <td class="id">${esc(c.contractId)}</td><td>${esc(c.contractNumber)}</td><td class="nm">${esc(c.accountName)}</td>
+        <td>${esc(c.opportunityName)}</td><td>${esc(c.contractDate)}</td>
+        <td class="r">${W(c.contractAmount)}원</td><td class="r">${W(c.vat)}원</td><td class="r">${W(c.totalAmount)}원</td>
+        <td>${esc(c.startDate||'-')} ~ ${esc(c.endDate||'-')}</td><td>${W(c.userCount)}명</td>
+        <td style="${c.operationManager?'':'color:var(--red);font-weight:800'}">${esc(c.operationManager||'미지정')}</td>
+        <td><span class="badge ${BG(c.operationStatus)}">${esc(c.operationStatus)}</span></td>
+        <td>${c.driveUrl?`<a href="${esc(c.driveUrl)}" target="_blank">Drive ↗</a>`:'-'}</td></tr>`))}
+    </div>`;
+}
+
+/* ================= 5. 매출 ================= */
+PAGE.sales = async ()=>{
+  const s = await api('getSalesSummary', {});
+  const maxM = Math.max(...s.byMonth.map(m=>m.amount), 1);
+  const maxT = Math.max(...s.byType.map(t=>t.amount), 1);
+  document.getElementById('body').innerHTML = `
+  <div class="kpis">
+    <div class="kpi"><div class="lb">이번달 매출</div><div class="vl">${EOK(s.monthTotal)}</div></div>
+    <div class="kpi"><div class="lb">올해 매출</div><div class="vl">${EOK(s.yearTotal)}</div></div>
+    <div class="kpi"><div class="lb">누적 매출</div><div class="vl">${EOK(s.allTotal)}</div></div>
+    <div class="kpi"><div class="lb">이번달 계약 예정</div><div class="vl">${EOK(s.expectedThisMonth)}</div><div class="df">계약협의 단계</div></div>
+  </div>
+  <div class="split2 mb">
+    <div class="card"><div class="ct"><span class="ico">▥</span>고객 유형별 매출</div>
+      <div class="stack">${s.byType.map((t,i)=>`<div class="srow"><div class="nm">${esc(t.type)}</div>
+        <div class="bar" style="height:30px"><i style="width:${t.amount/maxT*100}%;background:${PAL[i%PAL.length]}"></i></div>
+        <div class="rt">${EOK(t.amount)}</div></div>`).join('') || '<div class="empty">매출 데이터가 없습니다.</div>'}</div>
+      <div class="hl"><b>누적 매출</b><span class="big">${EOK(s.allTotal)}</span></div>
+    </div>
+    <div class="card"><div class="ct"><span class="ico">◔</span>월별 매출<span class="more">최근 12개월</span></div>
+      <div class="stack">${s.byMonth.slice(-6).map(m=>`<div class="srow"><div class="nm">${m.month}</div>
+        <div class="bar" style="height:26px"><i style="width:${m.amount/maxM*100}%;background:#2f6bff"></i></div>
+        <div class="rt">${MAN(m.amount)}</div></div>`).join('')}</div>
+    </div>
+  </div>
+  <div class="card"><div class="ct"><span class="ico">◈</span>고객사별 매출 TOP 10</div>
+    ${tbl(['#','고객사','누적 매출'], s.topAccounts.map((a,i)=>`<tr>
+      <td>${i+1}</td><td class="nm">${esc(a.accountName)}</td><td class="r">${W(a.amount)}원</td></tr>`))}
+  </div>`;
+};
+
+/* ================= 6. 설정 ================= */
+PAGE.set = async ()=>{
+  const c = S.boot.codes;
+  document.getElementById('body').innerHTML = `
+  <div class="split2 mb">
+    <div class="card"><div class="ct"><span class="ico">⚙</span>코드값<span class="more">CODE_MASTER 시트에서 수정</span></div>
+      ${Object.keys(c).map(g=>`<div class="rowline"><span class="k">${g}</span>
+        <span class="v" style="font-weight:600;font-size:12.5px;color:var(--ink2)">${c[g].join(' · ')}</span></div>`).join('')}
+    </div>
+    <div class="card"><div class="ct"><span class="ico">👤</span>사용자</div>
+      ${tbl(['이름','이메일','권한'], S.boot.users.map(u=>`<tr>
+        <td class="nm">${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.role)}</td></tr>`))}
+      <p style="margin:14px 0 0;font-size:12.5px;color:var(--ink3);line-height:1.7">
+        권한은 USERS 시트의 role 값으로 관리합니다. 영업 / 관리자 두 가지입니다.</p>
+    </div>
+  </div>
+  <div class="card"><div class="ct"><span class="ico">▤</span>상품 / 단가</div>
+    ${tbl(['상품','옵션','단가'], S.boot.products.map(p=>`<tr>
+      <td class="nm">${esc(p.productName)}</td><td>${esc(p.option)}</td><td class="r">${W(p.unitPrice)}원</td></tr>`))}
+  </div>`;
+};
+
+/* ================= 통합검색 ================= */
+let searchTimer = null;
+document.getElementById('gq').addEventListener('input', function(){
+  const q = this.value.trim();
+  clearTimeout(searchTimer);
+  const box = document.getElementById('gres');
+  if (q.length < 1){ box.classList.add('hide'); return; }
+  searchTimer = setTimeout(async ()=>{
+    const r = await api('globalSearch', q);
+    const sec = (t, items) => items.length ? `<div class="gh">${t}</div>` + items.join('') : '';
+    const html =
+      sec('고객사', r.accounts.map(a=>`<div class="gi" onclick="closeSearch();openAccount('${a.accountId}')">
+        <b>${esc(a.accountName)}</b><em>${esc(a.accountType)} · ${esc(a.customerStatus)}</em></div>`)) +
+      sec('담당자', r.contacts.map(c=>`<div class="gi" onclick="closeSearch();openAccount('${c.accountId}')">
+        <b>${esc(c.name)}</b><em>${esc(c.email||'')}</em></div>`)) +
+      sec('영업건', r.opportunities.map(o=>`<div class="gi" onclick="closeSearch();openOpp('${o.opportunityId}')">
+        <b>${esc(o.name)}</b><em>${esc(o.stage)}</em></div>`)) +
+      sec('도입문의', r.leads.map(l=>`<div class="gi" onclick="closeSearch();openLead('${l.leadId}')">
+        <b>${esc(l.accountName)}</b><em>${esc(l.inquiryContent).slice(0,20)}</em></div>`));
+    box.innerHTML = html || '<div class="gh">검색 결과가 없습니다.</div>';
+    box.classList.remove('hide');
+  }, 250);
+});
+function closeSearch(){ document.getElementById('gres').classList.add('hide'); document.getElementById('gq').value=''; }
+document.addEventListener('click', e=>{ if(!e.target.closest('.gsearch')) document.getElementById('gres').classList.add('hide'); });
+
+/* ================= 시작 ================= */
+document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>go(n.dataset.p));
+(async ()=>{
+  S.boot = await api('getBootstrap');
+  document.getElementById('uEmail').textContent = S.boot.user.email;
+  document.getElementById('uRole').textContent = S.boot.user.name + ' | ' + S.boot.user.role;
+  document.getElementById('uAv').textContent = (S.boot.user.name||'?').charAt(0).toUpperCase();
+  go('dash');
+})();
+</script>
+</body>
+</html>
