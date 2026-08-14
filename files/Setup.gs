@@ -59,6 +59,7 @@ function bulk_(name, objs) {
     return cols.map(c => o[c] === undefined ? '' : o[c]);
   });
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, cols.length).setValues(rows);
+  dropCache_(name);
   return objs;
 }
 
