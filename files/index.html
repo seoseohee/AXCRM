@@ -477,147 +477,624 @@ async function loadConversion(){
 
 /* ================= 2. 도입문의 ================= */
 PAGE.lead = async ()=>{
-  const [rows, cnt] = await Promise.all([api('listLeads', S.leadFilter||{}), api('leadCounts')]);
+  const [rows, cnt] = await Promise.all([
+    api('listLeads', S.leadFilter||{}),
+    api('leadCounts')
+  ]);
   const f = S.leadFilter || {};
+
   document.getElementById('body').innerHTML = `
   <div class="chips">
     ${['전체','신규','진행','계약','실패'].map(g=>`<button class="chip ${((f.statusGroup||'전체')===g)?'on':''}"
       onclick="filterLead('${g}')">${g}<em>${cnt[g]||0}</em></button>`).join('')}
-    <select class="selw" id="fSource" onchange="filterLeadSel()"><option value="">유입경로 전체</option>${opts(S.boot.codes.SOURCE, f.source)}</select>
-    <select class="selw" id="fType" onchange="filterLeadSel()"><option value="">고객유형 전체</option>${opts(S.boot.codes.ACCOUNT_TYPE, f.accountType)}</select>
-    <select class="selw" id="fOwner" onchange="filterLeadSel()"><option value="">담당자 전체</option>${S.boot.users.map(u=>`<option value="${u.userId}"${u.userId===f.ownerId?' selected':''}>${esc(u.name)}</option>`).join('')}</select>
+
+    <select class="selw" id="fSource" onchange="filterLeadSel()">
+      <option value="">유입경로 전체</option>
+      ${opts(S.boot.codes.SOURCE, f.source)}
+    </select>
+
+    <select class="selw" id="fType" onchange="filterLeadSel()">
+      <option value="">고객유형 전체</option>
+      ${opts(S.boot.codes.ACCOUNT_TYPE, f.accountType)}
+    </select>
+
+    <select class="selw" id="fOwner" onchange="filterLeadSel()">
+      <option value="">담당자 전체</option>
+      ${S.boot.users.map(u=>`<option value="${u.userId}"${u.userId===f.ownerId?' selected':''}>${esc(u.name)}</option>`).join('')}
+    </select>
+
+    <button class="btn ghost" onclick="syncInboundNow()">↻ 공식 문의 동기화</button>
     <button class="btn right" onclick="newLeadForm()">+ 도입문의 등록</button>
   </div>
+
   <div class="card">
-    <div class="ct"><span class="ico">✉</span>도입문의<span class="more">${rows.length}건</span></div>
-    ${tbl(['문의ID','문의일시','고객사','유형','담당자','유입경로','플랫폼','문의내용','담당 영업','상태'],
+    <div class="ct">
+      <span class="ico">✉</span>도입문의
+      <span class="more">${rows.length}건</span>
+    </div>
+
+    ${tbl(
+      ['문의ID','문의일시','고객사','유형','담당자','유입경로','플랫폼','도입목적','예상인원','담당 영업','상태'],
       rows.map(l=>`<tr onclick="openLead('${l.leadId}')">
-        <td class="id">${esc(l.leadId)}</td><td>${esc(l.inquiryDate)}</td><td class="nm">${esc(l.accountName)}</td>
-        <td>${esc(l.accountType)}</td><td>${esc(l.contactName)}</td><td>${esc(l.source)}</td><td>${esc(l.product)}</td>
-        <td>${esc(l.inquiryContent)}</td>
+        <td class="id">${esc(l.leadId)}</td>
+        <td>${esc(l.inquiryDate)}</td>
+        <td class="nm">${esc(l.accountName)}</td>
+        <td>${esc(l.accountType)}</td>
+        <td>${esc(l.contactName)}</td>
+        <td>${esc(l.source)}</td>
+        <td>${esc(l.product)}</td>
+        <td>${esc(l.purpose||'-')}</td>
+        <td>${l.expectedUserCount ? W(l.expectedUserCount)+'명' : '-'}</td>
         <td style="${l.ownerName?'':'color:var(--red);font-weight:800'}">${esc(l.ownerName||'미배정')}</td>
-        <td><span class="badge ${BG(l.status)}">${esc(l.status)}</span></td></tr>`))}
+        <td><span class="badge ${BG(l.status)}">${esc(l.status)}</span></td>
+      </tr>`)
+    )}
   </div>`;
 };
-function filterLead(g){ S.leadFilter = Object.assign({}, S.leadFilter, {statusGroup: g==='전체'?'':g}); go('lead'); }
-function filterLeadSel(){
-  S.leadFilter = Object.assign({}, S.leadFilter, {source:val('fSource'), accountType:val('fType'), ownerId:val('fOwner')});
+
+function filterLead(g){
+  S.leadFilter = Object.assign({}, S.leadFilter, {
+    statusGroup: g==='전체' ? '' : g
+  });
   go('lead');
+}
+
+function filterLeadSel(){
+  S.leadFilter = Object.assign({}, S.leadFilter, {
+    source: val('fSource'),
+    accountType: val('fType'),
+    ownerId: val('fOwner')
+  });
+  go('lead');
+}
+
+/* 회사 공식 고객관리 Sheet → LEADS 즉시 동기화 */
+async function syncInboundNow(){
+  try{
+    const r = await api('syncInboundToLeads');
+
+    toast(
+      `동기화 완료 · 신규 ${r.created}건 / 갱신 ${r.updated}건 / 건너뜀 ${r.skipped}건`
+    );
+
+    go('lead');
+  }catch(e){}
 }
 
 function newLeadForm(){
   modal('도입문의 등록', `
     <div class="form">
-      <div class="f"><label>회사 / 학교명 <span>*</span></label><input id="nAccName"></div>
-      <div class="f"><label>고객유형</label><select id="nAccType">${opts(S.boot.codes.ACCOUNT_TYPE)}</select></div>
-      <div class="f"><label>담당자명 <span>*</span></label><input id="nName"></div>
-      <div class="f"><label>연락처 <span>*</span></label><input id="nPhone" placeholder="010-1234-5678"></div>
-      <div class="f"><label>이메일 <span>*</span></label><input id="nEmail" placeholder="name@company.com"></div>
-      <div class="f"><label>유입경로</label><select id="nSource">${opts(S.boot.codes.SOURCE)}</select></div>
-      <div class="f"><label>문의 플랫폼</label><input id="nProduct" placeholder="구름EDU"></div>
-      <div class="f"><label>담당 영업</label><select id="nOwner">${userOpts(S.boot.user.userId)}</select></div>
-      <div class="f full"><label>문의내용 <span>*</span></label><textarea id="nContent" rows="3"></textarea></div>
+      <div class="f">
+        <label>회사 / 학교명 <span>*</span></label>
+        <input id="nAccName">
+      </div>
+
+      <div class="f">
+        <label>고객유형</label>
+        <select id="nAccType">${opts(S.boot.codes.ACCOUNT_TYPE)}</select>
+      </div>
+
+      <div class="f">
+        <label>담당자명 <span>*</span></label>
+        <input id="nName">
+      </div>
+
+      <div class="f">
+        <label>연락처</label>
+        <input id="nPhone" placeholder="010-1234-5678">
+      </div>
+
+      <div class="f">
+        <label>이메일</label>
+        <input id="nEmail" placeholder="name@company.com">
+      </div>
+
+      <div class="f">
+        <label>유입경로</label>
+        <select id="nSource">${opts(S.boot.codes.SOURCE)}</select>
+      </div>
+
+      <div class="f">
+        <label>문의 플랫폼</label>
+        <input id="nProduct" placeholder="구름DEVTH">
+      </div>
+
+      <div class="f">
+        <label>프로젝트 유형</label>
+        <input id="nProjectType" placeholder="예: 채용/평가">
+      </div>
+
+      <div class="f">
+        <label>문의 유형</label>
+        <input id="nInquiryType" placeholder="예: 견적 문의">
+      </div>
+
+      <div class="f">
+        <label>도입 목적</label>
+        <input id="nPurpose" placeholder="예: 수시채용">
+      </div>
+
+      <div class="f">
+        <label>사용 예정일</label>
+        <input id="nUseDate" type="date">
+      </div>
+
+      <div class="f">
+        <label>예상 사용 인원</label>
+        <input id="nUserCount" type="number" min="0">
+      </div>
+
+      <div class="f">
+        <label>요청 옵션</label>
+        <input id="nOption" placeholder="예: 기본 / 고급">
+      </div>
+
+      <div class="f">
+        <label>담당 영업</label>
+        <select id="nOwner">${userOpts(S.boot.user.userId)}</select>
+      </div>
+
+      <div class="f full">
+        <label>문의내용</label>
+        <textarea id="nContent" rows="3"></textarea>
+      </div>
+
+      <div class="f full">
+        <label>참고사항</label>
+        <textarea id="nReferenceNote" rows="3"></textarea>
+      </div>
+
+      <div class="f">
+        <label>Slack 링크</label>
+        <input id="nSlackUrl" placeholder="https://...">
+      </div>
+
+      <div class="f">
+        <label>Notion 링크</label>
+        <input id="nNotionUrl" placeholder="https://...">
+      </div>
     </div>`,
-    `<button class="btn ghost" onclick="closeModal()">취소</button><button class="btn" onclick="saveLead()">등록</button>`);
+    `<button class="btn ghost" onclick="closeModal()">취소</button>
+     <button class="btn" onclick="saveLead()">등록</button>`);
 }
+
 async function saveLead(){
   try{
     await api('createLead', {
-      accountName:val('nAccName'), accountType:val('nAccType'), contactName:val('nName'),
-      phone:val('nPhone'), email:val('nEmail'), source:val('nSource'), product:val('nProduct'),
-      ownerId:val('nOwner'), inquiryContent:val('nContent')
+      accountName: val('nAccName'),
+      accountType: val('nAccType'),
+      contactName: val('nName'),
+      phone: val('nPhone'),
+      email: val('nEmail'),
+      source: val('nSource'),
+      product: val('nProduct'),
+
+      projectType: val('nProjectType'),
+      inquiryType: val('nInquiryType'),
+      purpose: val('nPurpose'),
+      requestedUseDate: val('nUseDate'),
+      expectedUserCount: val('nUserCount'),
+      requestedOption: val('nOption'),
+
+      inquiryContent: val('nContent'),
+      referenceNote: val('nReferenceNote'),
+      slackUrl: val('nSlackUrl'),
+      notionUrl: val('nNotionUrl'),
+
+      ownerId: val('nOwner')
     });
-    closeModal(); toast('도입문의를 등록했습니다.'); go('lead');
+
+    closeModal();
+    toast('도입문의를 등록했습니다.');
+    go('lead');
   }catch(e){}
 }
 
 async function openLead(leadId){
   const d = await api('getLead', leadId);
   const l = d.lead;
-  const stages = S.boot.codes.LEAD_STATUS.filter(s=>s!=='실패');
-  const idx = stages.indexOf(l.status);
-  modal(esc(l.accountName) + ' 도입문의', `
+
+  const stages =
+    S.boot.codes.LEAD_STATUS.filter(s=>s!=='실패');
+
+  const idx =
+    stages.indexOf(l.status);
+
+  const extLink = (url, label) =>
+    url
+      ? `<a href="${esc(url)}" target="_blank" rel="noopener">${label} ↗</a>`
+      : `<span style="color:var(--ink3)">-</span>`;
+
+  modal(
+    esc(l.accountName) + ' 도입문의',
+    `
     <div class="split2 mb">
       <div>
-        <div class="rowline"><span class="k">문의ID</span><span class="v">${esc(l.leadId)}</span></div>
-        <div class="rowline"><span class="k">문의일시</span><span class="v">${esc(l.inquiryDate)}</span></div>
-        <div class="rowline"><span class="k">유입경로 / 플랫폼</span><span class="v">${esc(l.source)} / ${esc(l.product||'-')}</span></div>
-        <div class="rowline"><span class="k">고객유형</span><span class="v">${esc(l.accountType)}</span></div>
-        <div class="rowline"><span class="k">상태</span><span class="v"><span class="badge ${BG(l.status)}">${esc(l.status)}</span>
-          ${l.lostReason?` <span style="color:var(--ink3);font-weight:600">(${esc(l.lostReason)})</span>`:''}</span></div>
+        <div class="ct" style="font-size:13px">
+          문의 기본정보
+        </div>
+
+        <div class="rowline">
+          <span class="k">문의ID</span>
+          <span class="v">${esc(l.leadId)}</span>
+        </div>
+
+        <div class="rowline">
+          <span class="k">문의일시</span>
+          <span class="v">${esc(l.inquiryDate)}</span>
+        </div>
+
+        <div class="rowline">
+          <span class="k">유입경로 / 플랫폼</span>
+          <span class="v">
+            ${esc(l.source)} / ${esc(l.product||'-')}
+          </span>
+        </div>
+
+        <div class="rowline">
+          <span class="k">고객유형</span>
+          <span class="v">${esc(l.accountType)}</span>
+        </div>
+
+        <div class="rowline">
+          <span class="k">상태</span>
+          <span class="v">
+            <span class="badge ${BG(l.status)}">
+              ${esc(l.status)}
+            </span>
+
+            ${
+              l.lostReason
+                ? ` <span style="color:var(--ink3);font-weight:600">(${esc(l.lostReason)})</span>`
+                : ''
+            }
+          </span>
+        </div>
       </div>
+
       <div>
-        <div class="rowline"><span class="k">담당자</span><span class="v">${esc(l.contactName)}</span></div>
-        <div class="rowline"><span class="k">연락처</span><span class="v">${esc(l.phone)}</span></div>
-        <div class="rowline"><span class="k">이메일</span><span class="v">${esc(l.email)}</span></div>
-        <div class="rowline"><span class="k">담당 영업</span><span class="v">
-          <select id="lOwner" style="width:130px" onchange="assignLead('${l.leadId}')">${userOpts(l.ownerId)}</select></span></div>
-        <div class="rowline"><span class="k">연결</span><span class="v">
-          ${l.accountId?`<a onclick="closeModal();openAccount('${l.accountId}')">${esc(l.accountId)}</a>`:'<span style="color:var(--ink3)">미전환</span>'}
-          ${l.opportunityId?` / <a onclick="closeModal();openOpp('${l.opportunityId}')">${esc(l.opportunityId)}</a>`:''}</span></div>
+        <div class="ct" style="font-size:13px">
+          문의자 / 담당
+        </div>
+
+        <div class="rowline">
+          <span class="k">담당자</span>
+          <span class="v">${esc(l.contactName)}</span>
+        </div>
+
+        <div class="rowline">
+          <span class="k">연락처</span>
+          <span class="v">${esc(l.phone||'-')}</span>
+        </div>
+
+        <div class="rowline">
+          <span class="k">이메일</span>
+          <span class="v">${esc(l.email||'-')}</span>
+        </div>
+
+        <div class="rowline">
+          <span class="k">담당 영업</span>
+          <span class="v">
+            <select
+              id="lOwner"
+              style="width:130px"
+              onchange="assignLead('${l.leadId}')"
+            >
+              ${userOpts(l.ownerId)}
+            </select>
+          </span>
+        </div>
+
+        <div class="rowline">
+          <span class="k">연결</span>
+          <span class="v">
+            ${
+              l.accountId
+                ? `<a onclick="closeModal();openAccount('${l.accountId}')">${esc(l.accountId)}</a>`
+                : `<span style="color:var(--ink3)">미전환</span>`
+            }
+
+            ${
+              l.opportunityId
+                ? ` / <a onclick="closeModal();openOpp('${l.opportunityId}')">${esc(l.opportunityId)}</a>`
+                : ''
+            }
+          </span>
+        </div>
       </div>
     </div>
-    <div class="rowline" style="border:0"><span class="k">문의내용</span></div>
-    <div style="background:var(--line2);border-radius:12px;padding:14px;font-size:13.5px;line-height:1.7;white-space:pre-wrap">${esc(l.inquiryContent)}</div>
-    <div style="margin-top:18px" class="flow">
-      ${stages.map((s,i)=>`<b class="${i<idx?'done':i===idx?'on':''}" onclick="setLeadStatus('${l.leadId}','${s}')">${s}</b>`).join('→')}
+
+    <div class="split2 mb">
+      <div>
+        <div class="ct" style="font-size:13px">
+          도입 정보
+        </div>
+
+        <div class="rowline">
+          <span class="k">프로젝트 유형</span>
+          <span class="v">${esc(l.projectType||'-')}</span>
+        </div>
+
+        <div class="rowline">
+          <span class="k">문의 유형</span>
+          <span class="v">${esc(l.inquiryType||'-')}</span>
+        </div>
+
+        <div class="rowline">
+          <span class="k">도입 목적</span>
+          <span class="v">${esc(l.purpose||'-')}</span>
+        </div>
+
+        <div class="rowline">
+          <span class="k">사용 예정일</span>
+          <span class="v">${esc(l.requestedUseDate||'-')}</span>
+        </div>
+
+        <div class="rowline">
+          <span class="k">예상 사용 인원</span>
+          <span class="v">
+            ${
+              l.expectedUserCount
+                ? W(l.expectedUserCount)+'명'
+                : '-'
+            }
+          </span>
+        </div>
+
+        <div class="rowline">
+          <span class="k">요청 옵션</span>
+          <span class="v">${esc(l.requestedOption||'-')}</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="ct" style="font-size:13px">
+          내부 협업
+        </div>
+
+        <div class="rowline">
+          <span class="k">Slack</span>
+          <span class="v">${extLink(l.slackUrl,'열기')}</span>
+        </div>
+
+        <div class="rowline">
+          <span class="k">Notion</span>
+          <span class="v">${extLink(l.notionUrl,'열기')}</span>
+        </div>
+      </div>
     </div>
+
+    <div class="rowline" style="border:0">
+      <span class="k">문의내용</span>
+    </div>
+
+    <div style="
+      background:var(--line2);
+      border-radius:12px;
+      padding:14px;
+      font-size:13.5px;
+      line-height:1.7;
+      white-space:pre-wrap
+    ">
+      ${esc(l.inquiryContent||'-')}
+    </div>
+
+    ${
+      l.referenceNote
+        ? `
+        <div class="rowline" style="border:0;margin-top:10px">
+          <span class="k">참고사항</span>
+        </div>
+
+        <div style="
+          background:var(--amber-s);
+          border-radius:12px;
+          padding:14px;
+          font-size:13.5px;
+          line-height:1.7;
+          white-space:pre-wrap
+        ">
+          ${esc(l.referenceNote)}
+        </div>
+        `
+        : ''
+    }
+
+    <div style="margin-top:18px" class="flow">
+      ${
+        stages.map(
+          (s,i)=>`
+          <b
+            class="${i<idx?'done':i===idx?'on':''}"
+            onclick="setLeadStatus('${l.leadId}','${s}')"
+          >
+            ${s}
+          </b>`
+        ).join('→')
+      }
+    </div>
+
     <div style="margin-top:18px">
-      <div class="ct" style="font-size:14px"><span class="ico">◔</span>활동이력</div>
-      ${d.activities.length ? d.activities.map(a=>`<div class="tl"><div class="ic">•</div>
-        <div class="bd"><b>${esc(a.activityType)} · ${esc(a.result||'')}</b><p>${esc(a.content)}</p></div>
-        <div class="dt">${esc(a.activityDate)}</div></div>`).join('') : '<div class="empty">기록된 활동이 없습니다.</div>'}
-    </div>`,
-    `<button class="btn ghost" onclick="activityForm({leadId:'${l.leadId}',accountId:'${l.accountId||''}'})">연락 기록</button>
-     ${l.opportunityId?'':`<button class="btn" onclick="convertForm('${l.leadId}')">영업건 생성 / 고객사 연결</button>`}
-     <button class="btn danger-ghost" onclick="loseLeadForm('${l.leadId}')">실패 처리</button>`, true);
+      <div class="ct" style="font-size:14px">
+        <span class="ico">◔</span>
+        활동이력
+      </div>
+
+      ${
+        d.activities.length
+          ? d.activities.map(
+              a=>`
+              <div class="tl">
+                <div class="ic">•</div>
+
+                <div class="bd">
+                  <b>
+                    ${esc(a.activityType)}
+                    ·
+                    ${esc(a.result||'')}
+                  </b>
+                  <p>${esc(a.content)}</p>
+                </div>
+
+                <div class="dt">
+                  ${esc(a.activityDate)}
+                </div>
+              </div>`
+            ).join('')
+          : '<div class="empty">기록된 활동이 없습니다.</div>'
+      }
+    </div>
+    `,
+
+    `
+    <button
+      class="btn ghost"
+      onclick="activityForm({
+        leadId:'${l.leadId}',
+        accountId:'${l.accountId||''}'
+      })"
+    >
+      연락 기록
+    </button>
+
+    ${
+      l.opportunityId
+        ? ''
+        : `
+          <button
+            class="btn"
+            onclick="convertForm('${l.leadId}')"
+          >
+            영업건 생성 / 고객사 연결
+          </button>
+        `
+    }
+
+    <button
+      class="btn danger-ghost"
+      onclick="loseLeadForm('${l.leadId}')"
+    >
+      실패 처리
+    </button>
+    `,
+
+    true
+  );
 }
 
 async function assignLead(leadId){
-  await api('assignLead', leadId, val('lOwner'));
-  toast('담당 영업을 배정했습니다.'); openLead(leadId);
+  await api(
+    'assignLead',
+    leadId,
+    val('lOwner')
+  );
+
+  toast('담당 영업을 배정했습니다.');
+
+  openLead(leadId);
 }
+
 async function setLeadStatus(leadId, status){
-  await api('updateLeadStatus', leadId, status, '');
-  toast('상태를 변경했습니다.'); openLead(leadId);
+  await api(
+    'updateLeadStatus',
+    leadId,
+    status,
+    ''
+  );
+
+  toast('상태를 변경했습니다.');
+
+  openLead(leadId);
 }
+
 function loseLeadForm(leadId){
-  modal('실패 처리', `
+  modal(
+    '실패 처리',
+    `
     <div class="form">
       <div class="f full">
-        <label>실패 사유 <span>*</span></label>
-        <select id="lostReason" onchange="toggleLeadLostOther()">
+        <label>
+          실패 사유
+          <span>*</span>
+        </label>
+
+        <select
+          id="lostReason"
+          onchange="toggleLeadLostOther()"
+        >
           ${opts(S.boot.codes.LOST_REASON)}
         </select>
       </div>
 
-      <div class="f full hide" id="leadLostOtherWrap">
-        <label>기타 실패 사유 <span>*</span></label>
+      <div
+        class="f full hide"
+        id="leadLostOtherWrap"
+      >
+        <label>
+          기타 실패 사유
+          <span>*</span>
+        </label>
+
         <input
           id="leadLostOther"
           type="text"
           maxlength="100"
           placeholder="예: 예산 미확보, 담당자 변경, 내부 검토 중단 등"
         >
-        <div style="margin-top:4px;font-size:12px;color:var(--ink3);line-height:1.5">
+
+        <div style="
+          margin-top:4px;
+          font-size:12px;
+          color:var(--ink3);
+          line-height:1.5
+        ">
           '기타'를 선택한 경우 구체적인 실패 사유를 입력해 주세요.
         </div>
       </div>
-    </div>`,
-    `<button class="btn ghost" onclick="openLead('${leadId}')">취소</button>
-     <button class="btn warn" onclick="doLoseLead('${leadId}')">실패로 저장</button>`);
+    </div>
+    `,
+
+    `
+    <button
+      class="btn ghost"
+      onclick="openLead('${leadId}')"
+    >
+      취소
+    </button>
+
+    <button
+      class="btn warn"
+      onclick="doLoseLead('${leadId}')"
+    >
+      실패로 저장
+    </button>
+    `
+  );
 }
 
 function toggleLeadLostOther(){
-  const selectedReason = val('lostReason');
-  const wrap = document.getElementById('leadLostOtherWrap');
-  const input = document.getElementById('leadLostOther');
+  const selectedReason =
+    val('lostReason');
+
+  const wrap =
+    document.getElementById(
+      'leadLostOtherWrap'
+    );
+
+  const input =
+    document.getElementById(
+      'leadLostOther'
+    );
 
   if (!wrap || !input) return;
 
   if (selectedReason === '기타'){
     wrap.classList.remove('hide');
-    setTimeout(()=>input.focus(), 50);
+
+    setTimeout(
+      ()=>input.focus(),
+      50
+    );
   } else {
     wrap.classList.add('hide');
     input.value = '';
@@ -625,89 +1102,334 @@ function toggleLeadLostOther(){
 }
 
 async function doLoseLead(leadId){
-  const selectedReason = val('lostReason').trim();
+  const selectedReason =
+    val('lostReason').trim();
 
   if (!selectedReason){
-    toast('실패 사유를 선택해 주세요.', true);
+    toast(
+      '실패 사유를 선택해 주세요.',
+      true
+    );
     return;
   }
 
-  let finalReason = selectedReason;
+  let finalReason =
+    selectedReason;
 
   if (selectedReason === '기타'){
-    const otherReason = val('leadLostOther').trim();
+    const otherReason =
+      val('leadLostOther').trim();
 
     if (!otherReason){
-      toast('기타 실패 사유를 입력해 주세요.', true);
-      const input = document.getElementById('leadLostOther');
+      toast(
+        '기타 실패 사유를 입력해 주세요.',
+        true
+      );
+
+      const input =
+        document.getElementById(
+          'leadLostOther'
+        );
+
       if (input) input.focus();
+
       return;
     }
 
-    finalReason = '기타 - ' + otherReason;
+    finalReason =
+      '기타 - ' + otherReason;
   }
 
   try{
-    await api('updateLeadStatus', leadId, '실패', finalReason);
+    await api(
+      'updateLeadStatus',
+      leadId,
+      '실패',
+      finalReason
+    );
+
     closeModal();
+
     toast('실패 처리했습니다.');
+
     go('lead');
   }catch(e){}
 }
 
-/* 문의 → 고객사/영업건 전환 (중복 확인 포함) */
+/* 문의 → 고객사/영업건 전환 */
 async function convertForm(leadId){
-  const d = await api('getLead', leadId);
-  const l = d.lead;
-  const dup = await api('checkDuplicateAccount', l.accountName, l.email);
-  modal('고객사 연결 · 영업건 생성', `
-    ${dup.length ? `<div class="al"><span class="tag">중복</span><span class="tx">
-      같은 이름 또는 같은 메일 도메인의 고객사가 이미 있습니다.</span></div>
-      <div class="f full" style="margin:12px 0 18px"><label>기존 고객사 선택</label>
-        <select id="cvAcc">${dup.map(a=>`<option value="${a.accountId}">${esc(a.accountName)} (${esc(a.accountType)} · ${esc(a.customerStatus)})</option>`).join('')}</select></div>`
-      : `<div class="al"><span class="tag">신규</span><span class="tx">
-        <b>${esc(l.accountName)}</b> 를 새 고객사로 등록합니다.</span></div><input type="hidden" id="cvAcc">`}
-    <div class="form" style="margin-top:16px">
-      <div class="f full"><label>영업건명</label><input id="cvName" value="${esc(l.accountName + ' ' + (l.product||'플랫폼') + ' 도입')}"></div>
-      <div class="f"><label>예상 계약금액</label><input id="cvAmt" type="number" placeholder="0"></div>
-      <div class="f"><label>예상 계약일</label><input id="cvDate" type="date"></div>
-    </div>`,
-    `<button class="btn ghost" onclick="openLead('${leadId}')">취소</button>
-     ${dup.length?`<button class="btn ghost" onclick="doConvert('${leadId}','new')">새 고객사로 등록</button>`:''}
-     <button class="btn" onclick="doConvert('${leadId}','${dup.length?'link':'new'}')">${dup.length?'기존 고객사 연결':'생성'}</button>`);
+  const d =
+    await api(
+      'getLead',
+      leadId
+    );
+
+  const l =
+    d.lead;
+
+  const dup =
+    await api(
+      'checkDuplicateAccount',
+      l.accountName,
+      l.email
+    );
+
+  modal(
+    '고객사 연결 · 영업건 생성',
+    `
+    ${
+      dup.length
+        ? `
+          <div class="al">
+            <span class="tag">중복</span>
+
+            <span class="tx">
+              같은 이름 또는 같은 메일 도메인의 고객사가 이미 있습니다.
+            </span>
+          </div>
+
+          <div
+            class="f full"
+            style="margin:12px 0 18px"
+          >
+            <label>기존 고객사 선택</label>
+
+            <select id="cvAcc">
+              ${
+                dup.map(
+                  a=>`
+                  <option value="${a.accountId}">
+                    ${esc(a.accountName)}
+                    (${esc(a.accountType)} · ${esc(a.customerStatus)})
+                  </option>`
+                ).join('')
+              }
+            </select>
+          </div>
+        `
+        : `
+          <div class="al">
+            <span class="tag">신규</span>
+
+            <span class="tx">
+              <b>${esc(l.accountName)}</b>
+              를 새 고객사로 등록합니다.
+            </span>
+          </div>
+
+          <input
+            type="hidden"
+            id="cvAcc"
+          >
+        `
+    }
+
+    <div
+      class="form"
+      style="margin-top:16px"
+    >
+      <div class="f full">
+        <label>영업건명</label>
+
+        <input
+          id="cvName"
+          value="${
+            esc(
+              l.accountName +
+              ' ' +
+              (l.product||'플랫폼') +
+              ' 도입'
+            )
+          }"
+        >
+      </div>
+
+      <div class="f">
+        <label>예상 계약금액</label>
+
+        <input
+          id="cvAmt"
+          type="number"
+          placeholder="0"
+        >
+      </div>
+
+      <div class="f">
+        <label>예상 계약일</label>
+
+        <input
+          id="cvDate"
+          type="date"
+        >
+      </div>
+    </div>
+    `,
+
+    `
+    <button
+      class="btn ghost"
+      onclick="openLead('${leadId}')"
+    >
+      취소
+    </button>
+
+    ${
+      dup.length
+        ? `
+          <button
+            class="btn ghost"
+            onclick="doConvert('${leadId}','new')"
+          >
+            새 고객사로 등록
+          </button>
+        `
+        : ''
+    }
+
+    <button
+      class="btn"
+      onclick="
+        doConvert(
+          '${leadId}',
+          '${dup.length?'link':'new'}'
+        )
+      "
+    >
+      ${
+        dup.length
+          ? '기존 고객사 연결'
+          : '생성'
+      }
+    </button>
+    `
+  );
 }
+
 async function doConvert(leadId, mode){
-  const r = await api('convertLead', leadId, {
-    mode: mode, accountId: val('cvAcc'), oppName: val('cvName'),
-    expectedAmount: val('cvAmt'), expectedCloseDate: val('cvDate')
-  });
-  closeModal(); toast('영업건을 생성했습니다.'); openOpp(r.opportunityId);
+  const r =
+    await api(
+      'convertLead',
+      leadId,
+      {
+        mode: mode,
+        accountId: val('cvAcc'),
+        oppName: val('cvName'),
+        expectedAmount: val('cvAmt'),
+        expectedCloseDate: val('cvDate')
+      }
+    );
+
+  closeModal();
+
+  toast('영업건을 생성했습니다.');
+
+  openOpp(r.opportunityId);
 }
 
 /* 활동 등록 */
 function activityForm(ctx){
-  modal('활동 기록', `
+  modal(
+    '활동 기록',
+    `
     <div class="form">
-      <div class="f"><label>활동유형 <span>*</span></label><select id="aType">${opts(S.boot.codes.ACTIVITY_TYPE)}</select></div>
-      <div class="f"><label>결과</label><select id="aResult">${opts(S.boot.codes.ACTIVITY_RESULT)}</select></div>
-      <div class="f"><label>활동일시</label><input id="aDate" type="date"></div>
-      <div class="f"><label>다음 액션일</label><input id="aNext" type="date"></div>
-      <div class="f full"><label>내용 <span>*</span></label><textarea id="aContent" rows="3"></textarea></div>
+      <div class="f">
+        <label>
+          활동유형
+          <span>*</span>
+        </label>
+
+        <select id="aType">
+          ${opts(S.boot.codes.ACTIVITY_TYPE)}
+        </select>
+      </div>
+
+      <div class="f">
+        <label>결과</label>
+
+        <select id="aResult">
+          ${opts(S.boot.codes.ACTIVITY_RESULT)}
+        </select>
+      </div>
+
+      <div class="f">
+        <label>활동일시</label>
+        <input id="aDate" type="date">
+      </div>
+
+      <div class="f">
+        <label>다음 액션일</label>
+        <input id="aNext" type="date">
+      </div>
+
+      <div class="f full">
+        <label>
+          내용
+          <span>*</span>
+        </label>
+
+        <textarea
+          id="aContent"
+          rows="3"
+        ></textarea>
+      </div>
     </div>
-    <p style="margin:12px 0 0;font-size:12.5px;color:var(--ink3)">부재였다면 다음 액션일을 꼭 남겨 주세요. 대시보드 Follow-up에 표시됩니다.</p>`,
-    `<button class="btn ghost" onclick="closeModal()">취소</button>
-     <button class="btn" onclick='saveActivity(${JSON.stringify(ctx)})'>저장</button>`);
+
+    <p style="
+      margin:12px 0 0;
+      font-size:12.5px;
+      color:var(--ink3)
+    ">
+      부재였다면 다음 액션일을 꼭 남겨 주세요.
+      대시보드 Follow-up에 표시됩니다.
+    </p>
+    `,
+
+    `
+    <button
+      class="btn ghost"
+      onclick="closeModal()"
+    >
+      취소
+    </button>
+
+    <button
+      class="btn"
+      onclick='saveActivity(${JSON.stringify(ctx)})'
+    >
+      저장
+    </button>
+    `
+  );
 }
+
 async function saveActivity(ctx){
   try{
-    await api('createActivity', Object.assign({}, ctx, {
-      activityType:val('aType'), result:val('aResult'), content:val('aContent'),
-      activityDate:val('aDate'), nextActionDate:val('aNext')
-    }));
-    closeModal(); toast('활동을 기록했습니다.');
-    if (ctx.opportunityId) openOpp(ctx.opportunityId);
-    else if (ctx.leadId) openLead(ctx.leadId);
-    else if (ctx.accountId) openAccount(ctx.accountId);
+    await api(
+      'createActivity',
+      Object.assign(
+        {},
+        ctx,
+        {
+          activityType: val('aType'),
+          result: val('aResult'),
+          content: val('aContent'),
+          activityDate: val('aDate'),
+          nextActionDate: val('aNext')
+        }
+      )
+    );
+
+    closeModal();
+
+    toast('활동을 기록했습니다.');
+
+    if (ctx.opportunityId) {
+      openOpp(ctx.opportunityId);
+    } else if (ctx.leadId) {
+      openLead(ctx.leadId);
+    } else if (ctx.accountId) {
+      openAccount(ctx.accountId);
+    }
   }catch(e){}
 }
 
