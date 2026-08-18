@@ -197,6 +197,21 @@ td.r{text-align:right;font-weight:800}
 @media(max-width:1180px){.split31,.split21,.split2,.form{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:860px){.side{display:none}.main{padding:16px}.gsearch .box{width:170px}}
 *:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* 내 할 일 — 기존 스타일 그대로, 3단으로만 배치 */
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.tgroup{min-width:0}
+.tgh{display:flex;align-items:center;gap:7px;margin:0 0 10px 2px}
+.tgh b{font-size:13px;font-weight:800;color:var(--ink2)}
+.tgh span{font-size:11px;font-weight:800;color:var(--ink3);background:var(--line2);
+  border-radius:20px;padding:2px 8px}
+.tgrid .al{display:flex;align-items:flex-start;gap:9px;padding:11px 12px;margin-bottom:8px;
+  cursor:pointer;transition:transform .13s ease, box-shadow .13s ease}
+.tgrid .al:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(30,32,50,.1)}
+.tgrid .al .tag{margin-top:1px}
+.tgrid .al .tx{font-size:12.8px;line-height:1.5;white-space:normal;word-break:keep-all}
+.tgrid .empty{padding:22px 10px;font-size:12.5px}
+@media(max-width:1100px){.tgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -336,17 +351,9 @@ PAGE.dash = async ()=>{
     </div>
 
     <div class="card mb">
-      <div class="ct"><span class="ico" style="background:var(--red-s);color:var(--red)">!</span>내 할 일</div>
-      ${d.staleLeads.map(l=>`<div class="al hot"><span class="tag">${l.assigned?'미대응':'미배정'}</span>
-        <span class="tx"><b>${esc(l.accountName)}</b> 문의 후 ${l.elapsed}일 경과</span>
-        <span class="go" onclick="openLead('${l.leadId}')">문의 열기 →</span></div>`).join('')}
-      ${d.followUps.map(f=>`<div class="al${f.overdueDays>0?' hot':''}"><span class="tag">${f.overdueDays>0?f.overdueDays+'일 지연':'오늘'}</span>
-        <span class="tx"><b>${esc(f.accountName||'-')}</b> ${esc(f.content)}</span>
-        <span class="go" onclick="${f.opportunityId?`openOpp('${f.opportunityId}')`:`openAccount('${f.accountId}')`}">열기 →</span></div>`).join('')}
-      ${d.endingSoon.map(c=>`<div class="al"><span class="tag">운영종료</span>
-        <span class="tx"><b>${esc(c.accountName)}</b> ${c.daysToEnd}일 뒤 종료 · 재계약 검토</span>
-        <span class="go" onclick="openAccount('${c.accountId}')">고객사 →</span></div>`).join('')}
-      ${(!d.staleLeads.length && !d.followUps.length && !d.endingSoon.length)?'<div class="empty">지금 처리할 일이 없습니다.</div>':''}
+      <div class="ct"><span class="ico" style="background:var(--red-s);color:var(--red)">!</span>내 할 일
+        <span class="more">${d.staleLeads.length + d.followUps.length + d.endingSoon.length}건</span></div>
+      ${todoHtml(d)}
     </div>
 
     <div class="card mb">
@@ -408,6 +415,39 @@ PAGE.dash = async ()=>{
   const badge = document.getElementById('leadCnt');
   badge.textContent = cnt; badge.classList.toggle('hide', !cnt);
 };
+
+/* 내 할 일 — 대응 성격에 따라 세 묶음으로 나눠 나란히 놓는다 */
+function todoHtml(d){
+  const g = (title, items, none) => `
+    <div class="tgroup">
+      <div class="tgh"><b>${title}</b><span>${items.length}</span></div>
+      ${items.join('') || `<div class="empty">${none}</div>`}
+    </div>`;
+
+  const s1 = d.staleLeads.map(l=>`
+    <div class="al hot" onclick="openLead('${l.leadId}')">
+      <span class="tag">${l.assigned?'미대응':'미배정'}</span>
+      <span class="tx"><b>${esc(l.accountName)}</b> 문의 후 ${l.elapsed}일 경과</span></div>`);
+
+  const s2 = d.followUps.map(f=>`
+    <div class="al hot" onclick="${f.opportunityId?`openOpp('${f.opportunityId}')`:`openAccount('${f.accountId}')`}">
+      <span class="tag">${f.overdueDays>0?f.overdueDays+'일 지연':'오늘'}</span>
+      <span class="tx"><b>${esc(f.accountName||'-')}</b> ${esc(f.content)}</span></div>`);
+
+  const s3 = d.endingSoon.map(c=>`
+    <div class="al" onclick="openAccount('${c.accountId}')">
+      <span class="tag">운영종료</span>
+      <span class="tx"><b>${esc(c.accountName)}</b> ${c.daysToEnd}일 뒤 종료 · 재계약 검토</span></div>`);
+
+  if (!s1.length && !s2.length && !s3.length)
+    return '<div class="empty">지금 처리할 일이 없습니다.</div>';
+
+  return `<div class="tgrid">
+    ${g('미대응 문의', s1, '대기 중인 문의 없음')}
+    ${g('기한 지난 Follow-up', s2, '지연된 건 없음')}
+    ${g('운영 종료 임박', s3, '임박한 계약 없음')}
+  </div>`;
+}
 
 async function loadConversion(){
   const pane = document.querySelector('[data-pane="1"]');
