@@ -27,9 +27,24 @@ a{color:var(--blue);text-decoration:none}
 .app{display:flex;min-height:100vh}
 .side{width:238px;flex:none;background:#fff;border-right:1px solid var(--line);padding:26px 18px;
   display:flex;flex-direction:column;gap:5px;position:sticky;top:0;height:100vh}
-.logo{font-size:30px;font-weight:800;letter-spacing:-1.5px;padding:0 8px 4px;color:#111}
-.logo span{color:var(--pink)}
-.logosub{font-size:11.5px;font-weight:700;color:var(--ink3);padding:0 8px 24px}
+.logo{
+  padding:0 8px 6px;
+  display:flex;
+  align-items:center;
+}
+
+.logo img{
+  display:block;
+  width:150px;   /* 필요하면 160~220px 사이에서 조절 */
+  height:auto;
+}
+
+.logosub{
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--ink3);
+  padding:0 8px 24px;
+}
 .navlabel{font-size:11px;font-weight:700;color:var(--ink3);padding:18px 12px 8px}
 .nav{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:11px;color:var(--ink2);
   font-weight:600;font-size:14.5px;width:100%;text-align:left;transition:.15s}
@@ -121,7 +136,9 @@ td.r{text-align:right;font-weight:800}
 .btn{background:var(--blue);color:#fff;font-weight:700;font-size:13px;padding:10px 16px;border-radius:10px}
 .btn:disabled{opacity:.5;cursor:default}
 .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink2);box-shadow:var(--sh)}
-.btn.warn{background:var(--red)}
+.btn.warn{background:var(--red);color:#fff}
+.btn.danger-ghost{background:#fff;border:1px solid var(--red);color:var(--red);box-shadow:var(--sh)}
+.btn.danger-ghost:hover{background:var(--red-s);color:var(--red)}
 .right{margin-left:auto}
 
 .kb{display:grid;grid-template-columns:repeat(7,minmax(168px,1fr));gap:11px;overflow-x:auto;padding-bottom:6px}
@@ -185,8 +202,13 @@ td.r{text-align:right;font-weight:800}
 <body>
 <div class="app">
   <aside class="side">
-    <div class="logo">g<span>oo</span>rm</div>
-    <div class="logosub">영업 CRM</div>
+    <div class="logo">
+  <img
+    alt="goorm logo"
+    src="data:image/png;base64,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"
+  />
+</div>
+<div class="logosub">영업 CRM</div>
     <button class="nav on" data-p="dash"><i>▦</i>대시보드</button>
     <button class="nav" data-p="lead"><i>✉</i>도입문의<span class="cnt hide" id="leadCnt">0</span></button>
     <button class="nav" data-p="acct"><i>◫</i>고객사</button>
@@ -508,7 +530,7 @@ async function openLead(leadId){
     </div>`,
     `<button class="btn ghost" onclick="activityForm({leadId:'${l.leadId}',accountId:'${l.accountId||''}'})">연락 기록</button>
      ${l.opportunityId?'':`<button class="btn" onclick="convertForm('${l.leadId}')">영업건 생성 / 고객사 연결</button>`}
-     <button class="btn warn ghost" style="color:var(--red)" onclick="loseLeadForm('${l.leadId}')">실패 처리</button>`, true);
+     <button class="btn danger-ghost" onclick="loseLeadForm('${l.leadId}')">실패 처리</button>`, true);
 }
 
 async function assignLead(leadId){
@@ -520,14 +542,77 @@ async function setLeadStatus(leadId, status){
   toast('상태를 변경했습니다.'); openLead(leadId);
 }
 function loseLeadForm(leadId){
-  modal('실패 처리', `<div class="form"><div class="f full"><label>실패 사유 <span>*</span></label>
-    <select id="lostReason">${opts(S.boot.codes.LOST_REASON)}</select></div></div>`,
+  modal('실패 처리', `
+    <div class="form">
+      <div class="f full">
+        <label>실패 사유 <span>*</span></label>
+        <select id="lostReason" onchange="toggleLeadLostOther()">
+          ${opts(S.boot.codes.LOST_REASON)}
+        </select>
+      </div>
+
+      <div class="f full hide" id="leadLostOtherWrap">
+        <label>기타 실패 사유 <span>*</span></label>
+        <input
+          id="leadLostOther"
+          type="text"
+          maxlength="100"
+          placeholder="예: 예산 미확보, 담당자 변경, 내부 검토 중단 등"
+        >
+        <div style="margin-top:4px;font-size:12px;color:var(--ink3);line-height:1.5">
+          '기타'를 선택한 경우 구체적인 실패 사유를 입력해 주세요.
+        </div>
+      </div>
+    </div>`,
     `<button class="btn ghost" onclick="openLead('${leadId}')">취소</button>
      <button class="btn warn" onclick="doLoseLead('${leadId}')">실패로 저장</button>`);
 }
+
+function toggleLeadLostOther(){
+  const selectedReason = val('lostReason');
+  const wrap = document.getElementById('leadLostOtherWrap');
+  const input = document.getElementById('leadLostOther');
+
+  if (!wrap || !input) return;
+
+  if (selectedReason === '기타'){
+    wrap.classList.remove('hide');
+    setTimeout(()=>input.focus(), 50);
+  } else {
+    wrap.classList.add('hide');
+    input.value = '';
+  }
+}
+
 async function doLoseLead(leadId){
-  await api('updateLeadStatus', leadId, '실패', val('lostReason'));
-  closeModal(); toast('실패 처리했습니다.'); go('lead');
+  const selectedReason = val('lostReason').trim();
+
+  if (!selectedReason){
+    toast('실패 사유를 선택해 주세요.', true);
+    return;
+  }
+
+  let finalReason = selectedReason;
+
+  if (selectedReason === '기타'){
+    const otherReason = val('leadLostOther').trim();
+
+    if (!otherReason){
+      toast('기타 실패 사유를 입력해 주세요.', true);
+      const input = document.getElementById('leadLostOther');
+      if (input) input.focus();
+      return;
+    }
+
+    finalReason = '기타 - ' + otherReason;
+  }
+
+  try{
+    await api('updateLeadStatus', leadId, '실패', finalReason);
+    closeModal();
+    toast('실패 처리했습니다.');
+    go('lead');
+  }catch(e){}
 }
 
 /* 문의 → 고객사/영업건 전환 (중복 확인 포함) */
@@ -808,7 +893,7 @@ async function openOpp(opportunityId){
     `<button class="btn ghost" onclick="activityForm({opportunityId:'${o.opportunityId}',accountId:'${o.accountId}'})">활동 기록</button>
      ${d.contract?`<button class="btn ghost" onclick="operationForm('${d.contract.contractId}')">운영 정보</button>`
                  :`<button class="btn" onclick="contractForm('${o.opportunityId}',${o.expectedAmount||0})">계약 등록</button>`}
-     <button class="btn ghost" style="color:var(--red)" onclick="loseOppForm('${o.opportunityId}')">실패 처리</button>`, true);
+     <button class="btn danger-ghost" onclick="loseOppForm('${o.opportunityId}')">실패 처리</button>`, true);
 }
 
 async function moveStage(oppId, stage){
@@ -817,14 +902,77 @@ async function moveStage(oppId, stage){
   toast('단계를 변경했습니다.'); openOpp(oppId);
 }
 function loseOppForm(oppId){
-  modal('실패 처리', `<div class="form"><div class="f full"><label>실패 사유 <span>*</span></label>
-    <select id="oLost">${opts(S.boot.codes.LOST_REASON)}</select></div></div>`,
+  modal('실패 처리', `
+    <div class="form">
+      <div class="f full">
+        <label>실패 사유 <span>*</span></label>
+        <select id="oLost" onchange="toggleOppLostOther()">
+          ${opts(S.boot.codes.LOST_REASON)}
+        </select>
+      </div>
+
+      <div class="f full hide" id="oLostOtherWrap">
+        <label>기타 실패 사유 <span>*</span></label>
+        <input
+          id="oLostOther"
+          type="text"
+          maxlength="100"
+          placeholder="예: 예산 미확보, 담당자 변경, 내부 검토 중단 등"
+        >
+        <div style="margin-top:4px;font-size:12px;color:var(--ink3);line-height:1.5">
+          '기타'를 선택한 경우 구체적인 실패 사유를 입력해 주세요.
+        </div>
+      </div>
+    </div>`,
     `<button class="btn ghost" onclick="openOpp('${oppId}')">취소</button>
      <button class="btn warn" onclick="doLoseOpp('${oppId}')">실패로 저장</button>`);
 }
+
+function toggleOppLostOther(){
+  const selectedReason = val('oLost');
+  const wrap = document.getElementById('oLostOtherWrap');
+  const input = document.getElementById('oLostOther');
+
+  if (!wrap || !input) return;
+
+  if (selectedReason === '기타'){
+    wrap.classList.remove('hide');
+    setTimeout(()=>input.focus(), 50);
+  } else {
+    wrap.classList.add('hide');
+    input.value = '';
+  }
+}
+
 async function doLoseOpp(oppId){
-  await api('loseOpportunity', oppId, val('oLost'));
-  closeModal(); toast('실패 처리했습니다.'); go('opp');
+  const selectedReason = val('oLost').trim();
+
+  if (!selectedReason){
+    toast('실패 사유를 선택해 주세요.', true);
+    return;
+  }
+
+  let finalReason = selectedReason;
+
+  if (selectedReason === '기타'){
+    const otherReason = val('oLostOther').trim();
+
+    if (!otherReason){
+      toast('기타 실패 사유를 입력해 주세요.', true);
+      const input = document.getElementById('oLostOther');
+      if (input) input.focus();
+      return;
+    }
+
+    finalReason = '기타 - ' + otherReason;
+  }
+
+  try{
+    await api('loseOpportunity', oppId, finalReason);
+    closeModal();
+    toast('실패 처리했습니다.');
+    go('opp');
+  }catch(e){}
 }
 
 /* 견적 */
