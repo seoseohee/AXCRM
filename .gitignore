@@ -1,0 +1,8 @@
+# clasp 구글 계정 인증 파일
+.clasprc.json
+
+# clasp 프로젝트 설정 파일 중 개인 식별 정보가 포함될 수 있는 항목
+.clasp-ignore
+
+# Node 모듈
+node_modules/
