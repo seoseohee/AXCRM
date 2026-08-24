@@ -199,241 +199,399 @@ td.r{text-align:right;font-weight:800}
 *:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
 /* ============================================================
- * 매출 중심 대시보드
+ * Freshsales inspired Dashboard
  * ============================================================ */
 
-.saleshero{
-  padding:26px 28px;
-  background:linear-gradient(
-    135deg,
-    #ffffff 0%,
-    #f8faff 58%,
-    #eef3ff 100%
-  )
-}
-
-.saleshero-top{
+.fdash{
   display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap:16px;
-  margin-bottom:24px
+  flex-direction:column;
+  gap:14px
 }
 
-.saleshero-title{
-  font-size:18px;
-  font-weight:800;
-  letter-spacing:-.3px
-}
-
-.saleshero-sub{
-  margin-top:5px;
-  font-size:12.5px;
-  color:var(--ink3);
-  font-weight:600
-}
-
-.mocktag{
-  font-size:11px;
-  font-weight:800;
-  color:#a96c09;
-  background:var(--amber-s);
-  border:1px solid #f8dfb4;
-  border-radius:20px;
-  padding:5px 9px;
-  white-space:nowrap
-}
-
-.saleshero-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:18px;
-  margin-bottom:20px
-}
-
-.saleshero-metric{
-  border:1px solid rgba(47,107,255,.10);
-  background:rgba(255,255,255,.78);
-  border-radius:14px;
+.fdash .card{
+  border-radius:8px;
+  box-shadow:none;
+  border:1px solid #e1e5eb;
   padding:18px 20px
 }
 
-.saleshero-metric .lb{
-  font-size:12.5px;
-  color:var(--ink2);
-  font-weight:700
+
+/* KPI */
+
+.f-kpis{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:12px
 }
 
-.saleshero-metric .vl{
-  font-size:34px;
-  font-weight:850;
-  letter-spacing:-1.5px;
-  margin-top:7px
-}
-
-.saleshero-metric.actual .vl{
-  color:var(--blue)
-}
-
-.salesprogress{
-  height:16px;
-  border-radius:99px;
-  background:#e8ebf3;
-  overflow:hidden;
-  position:relative
-}
-
-.salesprogress i{
-  display:block;
-  height:100%;
-  border-radius:99px;
-  background:linear-gradient(
-    90deg,
-    #2f6bff,
-    #6a8dff
-  );
-  min-width:0
-}
-
-.saleshero-foot{
+.f-kpi{
+  min-width:0;
+  min-height:108px;
+  background:#fff;
+  border:1px solid #e1e5eb;
+  border-radius:7px;
+  padding:16px 14px;
   display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:16px;
-  margin-top:10px;
+  flex-direction:column;
+  justify-content:space-between
+}
+
+.f-kpi .label{
   font-size:12.5px;
-  color:var(--ink2);
-  font-weight:700
+  color:#4e5563;
+  font-weight:700;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis
 }
 
-.saleshero-foot strong{
-  font-size:14px;
-  color:var(--ink)
+.f-kpi .value{
+  margin-top:13px;
+  font-size:27px;
+  line-height:1;
+  font-weight:800;
+  color:#163b51;
+  letter-spacing:-1px;
+  text-align:center
 }
 
-.saleshero-foot strong.good{
+.f-kpi .sub{
+  min-height:15px;
+  margin-top:9px;
+  font-size:10.5px;
+  color:var(--ink3);
+  font-weight:650;
+  text-align:center
+}
+
+.f-kpi .sub.up{
   color:var(--green)
 }
 
-.saleshero-foot strong.bad{
+.f-kpi .sub.down{
   color:var(--red)
 }
 
-.fin-kpi .df strong{
-  color:var(--ink2)
-}
 
-.profit-positive{
-  color:var(--green)!important
-}
+/* Grid */
 
-.profit-negative{
-  color:var(--red)!important
-}
-
-.revenue-list .srow{
-  grid-template-columns:78px 1fr 112px
-}
-
-.revenue-list .bar{
-  height:27px
-}
-
-.revenue-list .bar i{
-  padding-left:0;
-  min-width:2px
-}
-
-.forecastbox{
-  padding:20px 22px
-}
-
-.forecast-grid{
+.f-row-main{
   display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:12px;
-  margin-bottom:18px
+  grid-template-columns:1fr 1fr .84fr;
+  gap:14px
 }
 
-.forecast-item{
-  background:var(--line2);
-  border-radius:12px;
-  padding:14px 15px
+.f-row-bottom{
+  display:grid;
+  grid-template-columns:1fr 1.22fr .72fr;
+  gap:14px
 }
 
-.forecast-item .lb{
-  font-size:11.5px;
-  color:var(--ink3);
-  font-weight:700;
-  margin-bottom:6px
-}
-
-.forecast-item .vl{
-  font-size:19px;
-  font-weight:800;
-  letter-spacing:-.5px
-}
-
-.forecast-item.focus{
-  background:var(--blue-s)
-}
-
-.forecast-item.focus .vl{
-  color:var(--blue)
-}
-
-.forecast-summary{
+.f-card-title{
   display:flex;
   align-items:center;
-  justify-content:space-between;
-  gap:14px;
-  margin-top:10px;
-  font-size:12.5px;
-  color:var(--ink2);
+  gap:8px;
+  margin-bottom:14px;
+  font-size:14px;
+  font-weight:800;
+  color:#343943
+}
+
+.f-card-title .right{
+  margin-left:auto;
+  font-size:10.5px;
+  color:var(--ink3);
   font-weight:700
 }
 
-.forecast-summary b{
-  font-size:14px;
-  color:var(--ink)
+.f-card-title button{
+  margin-left:auto
 }
 
-.forecast-note{
-  margin-top:12px;
+
+/* Line chart */
+
+.f-chart{
+  width:100%;
+  min-height:230px;
+  display:flex;
+  align-items:center
+}
+
+.f-chart svg{
+  width:100%;
+  height:auto;
+  display:block
+}
+
+.f-gridline{
+  stroke:#e7e9ee;
+  stroke-width:1
+}
+
+.f-axis-label{
+  font-size:10px;
+  fill:#89909c;
+  font-weight:600
+}
+
+.f-point-label{
+  font-size:10px;
+  fill:#545b67;
+  font-weight:700
+}
+
+
+/* Leaderboard */
+
+.f-leader{
+  display:flex;
+  flex-direction:column;
+  gap:13px;
+  padding-top:5px
+}
+
+.f-leader-row{
+  display:grid;
+  grid-template-columns:104px 1fr 78px;
+  gap:10px;
+  align-items:center
+}
+
+.f-leader-name{
   font-size:11.5px;
-  color:var(--ink3);
-  line-height:1.6
+  color:#6b7280;
+  font-weight:650;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  text-align:right
 }
 
-.section-note{
-  margin:-8px 0 14px;
+.f-leader-bar{
+  height:24px;
+  position:relative
+}
+
+.f-leader-bar i{
+  position:absolute;
+  left:0;
+  top:4px;
+  height:16px;
+  border-radius:2px;
+  background:#208af3
+}
+
+.f-leader-value{
+  color:#42505c;
   font-size:11.5px;
-  color:var(--ink3);
-  font-weight:600;
-  line-height:1.55
+  font-weight:700
 }
 
-@media(max-width:1180px){
-  .forecast-grid{
-    grid-template-columns:repeat(2,1fr)
+
+/* Pipeline donut */
+
+.f-donut-wrap{
+  display:grid;
+  grid-template-columns:180px 1fr;
+  align-items:center;
+  gap:8px;
+  min-height:235px
+}
+
+.f-donut-wrap svg{
+  width:175px
+}
+
+.f-pipe-legend{
+  display:flex;
+  flex-direction:column;
+  gap:9px
+}
+
+.f-pipe-item{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  font-size:11px;
+  color:var(--ink2);
+  font-weight:650
+}
+
+.f-pipe-dot{
+  width:8px;
+  height:8px;
+  border-radius:2px;
+  flex:none
+}
+
+.f-pipe-item span{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+
+
+/* Open deals */
+
+.f-deals{
+  overflow-x:auto
+}
+
+.f-deals table{
+  width:100%;
+  border-collapse:collapse
+}
+
+.f-deals th{
+  padding:8px 10px;
+  background:#f7f8fa;
+  border:1px solid #e1e5eb;
+  font-size:10.5px;
+  color:#707785;
+  font-weight:700
+}
+
+.f-deals td{
+  padding:10px;
+  border:1px solid #e8eaee;
+  font-size:11.5px
+}
+
+.f-deals td:first-child{
+  font-weight:700
+}
+
+.f-deals tbody tr:hover{
+  background:#f8fbff
+}
+
+
+/* Forecast */
+
+.f-forecast{
+  min-height:235px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  text-align:center
+}
+
+.f-forecast-block{
+  padding:11px 5px
+}
+
+.f-forecast-label{
+  font-size:11.5px;
+  color:#6d7480;
+  font-weight:650
+}
+
+.f-forecast-value{
+  margin-top:6px;
+  font-size:25px;
+  color:#163b51;
+  font-weight:850;
+  letter-spacing:-1px
+}
+
+.f-forecast-value.blue{
+  color:var(--blue)
+}
+
+.f-forecast-value.green{
+  color:var(--green)
+}
+
+.f-forecast-value.red{
+  color:var(--red)
+}
+
+.f-forecast-divider{
+  width:55%;
+  height:1px;
+  margin:4px auto;
+  background:#e6e8ec
+}
+
+.f-progress{
+  width:78%;
+  height:7px;
+  margin:10px auto 2px;
+  background:#edf0f4;
+  border-radius:99px;
+  overflow:hidden
+}
+
+.f-progress i{
+  display:block;
+  height:100%;
+  background:#208af3;
+  border-radius:99px
+}
+
+
+/* Data quality */
+
+.f-quality{
+  margin-left:auto;
+  padding:5px 8px;
+  border-radius:5px;
+  background:var(--amber-s);
+  color:#a36b0c;
+  font-size:10px;
+  font-weight:800
+}
+
+
+/* Action center */
+
+.f-action-card{
+  margin-top:1px
+}
+
+.f-action-card .ct{
+  margin-bottom:14px
+}
+
+
+/* Footer note */
+
+.f-note{
+  padding:2px 4px 0;
+  text-align:right;
+  font-size:10px;
+  color:#9a9fac;
+  font-weight:600
+}
+
+
+@media(max-width:1450px){
+
+  .f-kpis{
+    grid-template-columns:repeat(3,1fr)
   }
+
 }
+
+
+@media(max-width:1150px){
+
+  .f-row-main,
+  .f-row-bottom{
+    grid-template-columns:1fr
+  }
+
+}
+
 
 @media(max-width:760px){
-  .saleshero-grid{
-    grid-template-columns:1fr
+
+  .f-kpis{
+    grid-template-columns:repeat(2,1fr)
   }
 
-  .saleshero-top,
-  .saleshero-foot,
-  .forecast-summary{
-    align-items:flex-start;
-    flex-direction:column
-  }
-
-  .forecast-grid{
-    grid-template-columns:1fr
-  }
 }
 
 /* 내 할 일 — 기존 스타일 그대로, 3단으로만 배치 */
@@ -568,6 +726,470 @@ function bindTabs(){
 
 /* ================= 1. 대시보드 ================= */
 
+/* ============================================================
+ * Dashboard Chart Helpers
+ * ============================================================ */
+
+function fLineChart(
+  data,
+  valueKey,
+  valueFormatter,
+  stroke
+){
+
+  data =
+    data ||
+    [];
+
+
+  if (
+    !data.length
+  ) {
+
+    return `
+      <div class="empty">
+        데이터가 없습니다.
+      </div>
+    `;
+
+  }
+
+
+  const W =
+    500;
+
+
+  const H =
+    225;
+
+
+  const left =
+    42;
+
+
+  const right =
+    18;
+
+
+  const top =
+    28;
+
+
+  const bottom =
+    38;
+
+
+  const chartW =
+    W -
+    left -
+    right;
+
+
+  const chartH =
+    H -
+    top -
+    bottom;
+
+
+  const vals =
+    data.map(
+      x =>
+        Number(
+          x[
+            valueKey
+          ]
+        ) ||
+        0
+    );
+
+
+  let max =
+    Math.max(
+      ...vals,
+      1
+    );
+
+
+  /*
+   * Chart가 너무 꽉 차지 않게
+   */
+  max *=
+    1.18;
+
+
+  const points =
+    data.map(
+      (
+        item,
+        i
+      ) => {
+
+        const x =
+          data.length === 1
+            ? left +
+              chartW /
+              2
+            : left +
+              (
+                i /
+                (
+                  data.length -
+                  1
+                )
+              ) *
+              chartW;
+
+
+        const v =
+          Number(
+            item[
+              valueKey
+            ]
+          ) ||
+          0;
+
+
+        const y =
+          top +
+          chartH -
+          (
+            v /
+            max
+          ) *
+          chartH;
+
+
+        return {
+          x:
+            x,
+
+          y:
+            y,
+
+          value:
+            v,
+
+          label:
+            String(
+              item.month ||
+              ''
+            )
+              .slice(
+                5
+              ) +
+            '월'
+        };
+
+      }
+    );
+
+
+  const polyline =
+    points
+      .map(
+        p =>
+          `${p.x},${p.y}`
+      )
+      .join(' ');
+
+
+  let grids =
+    '';
+
+
+  for (
+    let i = 0;
+    i < 4;
+    i++
+  ) {
+
+    const y =
+      top +
+      chartH *
+      i /
+      3;
+
+
+    grids +=
+      `
+      <line
+        class="f-gridline"
+        x1="${left}"
+        y1="${y}"
+        x2="${W-right}"
+        y2="${y}"
+      />
+      `;
+
+  }
+
+
+  return `
+
+    <svg
+      viewBox="0 0 ${W} ${H}"
+      role="img"
+    >
+
+      ${grids}
+
+      <polyline
+        points="${polyline}"
+        fill="none"
+        stroke="${stroke}"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+
+      ${
+        points
+          .map(
+            p =>
+      `
+
+        <circle
+          cx="${p.x}"
+          cy="${p.y}"
+          r="4"
+          fill="${stroke}"
+        />
+
+        <text
+          class="f-point-label"
+          x="${p.x}"
+          y="${Math.max(
+            12,
+            p.y -
+            11
+          )}"
+          text-anchor="middle"
+        >
+          ${
+            valueFormatter(
+              p.value
+            )
+          }
+        </text>
+
+        <text
+          class="f-axis-label"
+          x="${p.x}"
+          y="${H-10}"
+          text-anchor="middle"
+        >
+          ${p.label}
+        </text>
+
+      `
+          )
+          .join('')
+      }
+
+    </svg>
+
+  `;
+}
+
+
+function fPipelineDonut(
+  rows
+){
+
+  rows =
+    (
+      rows ||
+      []
+    )
+    .filter(
+      x =>
+        x.stage !==
+          '계약완료' &&
+        Number(
+          x.amount
+        ) >
+          0
+    );
+
+
+  if (
+    !rows.length
+  ) {
+
+    return `
+      <div class="empty">
+        진행 중 Pipeline이 없습니다.
+      </div>
+    `;
+
+  }
+
+
+  const total =
+    rows
+      .reduce(
+        (
+          sum,
+          x
+        ) =>
+          sum +
+          Number(
+            x.amount
+          ),
+        0
+      );
+
+
+  const r =
+    64;
+
+
+  const C =
+    2 *
+    Math.PI *
+    r;
+
+
+  let offset =
+    0;
+
+
+  const circles =
+    rows
+      .map(
+        (
+          x,
+          i
+        ) => {
+
+          const len =
+            Number(
+              x.amount
+            ) /
+            total *
+            C;
+
+
+          const html =
+            `
+            <circle
+              cx="90"
+              cy="90"
+              r="${r}"
+              fill="none"
+              stroke="${PAL[i % PAL.length]}"
+              stroke-width="26"
+              stroke-dasharray="${len} ${C-len}"
+              stroke-dashoffset="${-offset}"
+              transform="rotate(-90 90 90)"
+            />
+            `;
+
+
+          offset +=
+            len;
+
+
+          return html;
+
+        }
+      )
+      .join('');
+
+
+  return `
+
+    <div class="f-donut-wrap">
+
+      <svg
+        viewBox="0 0 180 180"
+      >
+
+        <circle
+          cx="90"
+          cy="90"
+          r="${r}"
+          fill="none"
+          stroke="#eef0f4"
+          stroke-width="26"
+        />
+
+        ${circles}
+
+        <text
+          x="90"
+          y="84"
+          text-anchor="middle"
+          style="
+            font-size:11px;
+            fill:#8c929d;
+            font-weight:700
+          "
+        >
+          Open
+        </text>
+
+        <text
+          x="90"
+          y="105"
+          text-anchor="middle"
+          style="
+            font-size:16px;
+            fill:#223747;
+            font-weight:800
+          "
+        >
+          ${EOK(total)}
+        </text>
+
+      </svg>
+
+
+      <div class="f-pipe-legend">
+
+        ${
+          rows
+            .map(
+              (
+                x,
+                i
+              ) =>
+        `
+
+          <div class="f-pipe-item">
+
+            <i
+              class="f-pipe-dot"
+              style="
+                background:${
+                  PAL[
+                    i %
+                    PAL.length
+                  ]
+                }
+              "
+            ></i>
+
+            <span>
+              ${esc(x.stage)}
+              ·
+              ${EOK(x.amount)}
+            </span>
+
+          </div>
+
+        `
+            )
+            .join('')
+        }
+
+      </div>
+
+    </div>
+
+  `;
+}
+
 PAGE.dash = async ()=>{
 
   const d =
@@ -576,32 +1198,55 @@ PAGE.dash = async ()=>{
       'all'
     );
 
+
   const k =
     d.kpi;
+
 
   const f =
     d.finance ||
     {};
 
-  const monthSales =
+
+  const salesMonths =
     d.salesByMonth ||
     [];
 
-  const productSales =
-    d.salesByProduct ||
+
+  /*
+   * Freshsales 느낌을 위해
+   * 월별 매출은 최근 6개월만
+   */
+  const salesTrend =
+    salesMonths
+      .slice(
+        -6
+      );
+
+
+  const wonTrend =
+    d.wonTrend ||
     [];
 
 
-  /*
-   * 그래프 최대값
-   */
-  const maxMonthSales =
+  const topAccounts =
+    (
+      d.topSalesAccounts ||
+      []
+    )
+    .slice(
+      0,
+      5
+    );
+
+
+  const maxAccount =
     Math.max(
-      ...monthSales
+      ...topAccounts
         .map(
-          x =>
+          a =>
             Number(
-              x.amount
+              a.amount
             ) ||
             0
         ),
@@ -609,109 +1254,72 @@ PAGE.dash = async ()=>{
     );
 
 
-  const maxProductSales =
-    Math.max(
-      ...productSales
-        .map(
-          x =>
-            Number(
-              x.amount
-            ) ||
-            0
-        ),
-      1
-    );
-
-
-  /*
-   * 진행률 Bar는
-   * 화면상 100%까지만 채운다.
-   * 실제 퍼센트 숫자는
-   * 100%를 넘어도 그대로 표시.
-   */
-  const achievementWidth =
-    Math.max(
-      0,
-      Math.min(
-        Number(
-          f.achievementRate
-        ) ||
-        0,
-        100
-      )
-    );
-
-
-  const forecastWidth =
-    Math.max(
-      0,
-      Math.min(
-        Number(
-          f.forecastAchievementRate
-        ) ||
-        0,
-        100
-      )
-    );
-
-
-  /*
-   * 목표 잔여액
-   */
-  const remainingText =
+  const achievementRate =
     Number(
-      f.remainingTarget
-    ) > 0
-
-      ? (
-          '목표까지 ' +
-          EOK(
-            f.remainingTarget
-          ) +
-          ' 남음'
-        )
-
-      : (
-          '목표 ' +
-          EOK(
-            Math.abs(
-              Number(
-                f.remainingTarget
-              ) ||
-              0
-            )
-          ) +
-          ' 초과'
-        );
+      f.achievementRate
+    ) ||
+    0;
 
 
-  /*
-   * 연말 전망 Gap
-   */
-  const gapText =
+  const forecastAchievement =
     Number(
-      f.forecastGap
-    ) > 0
+      f.forecastAchievementRate
+    ) ||
+    0;
 
-      ? (
-          '예상 Gap ' +
-          EOK(
-            f.forecastGap
-          )
-        )
 
-      : (
-          '목표 대비 ' +
-          EOK(
-            Math.abs(
-              Number(
-                f.forecastGap
-              ) ||
-              0
-            )
-          ) +
-          ' 초과 예상'
-        );
+  const monthChange =
+    f.monthChangeRate;
+
+
+  let monthChangeText =
+    '';
+
+
+  let monthChangeClass =
+    '';
+
+
+  if (
+    monthChange !==
+      null &&
+    monthChange !==
+      undefined
+  ) {
+
+    const n =
+      Number(
+        monthChange
+      ) ||
+      0;
+
+
+    monthChangeText =
+      (
+        n > 0
+          ? '▲ '
+          : n < 0
+            ? '▼ '
+            : ''
+      ) +
+      '전월 동기간 ' +
+      Math.abs(
+        n
+      )
+      .toFixed(
+        1
+      ) +
+      '%';
+
+
+    monthChangeClass =
+      n > 0
+        ? 'up'
+        : n < 0
+          ? 'down'
+          : '';
+
+  }
 
 
   document
@@ -727,7 +1335,7 @@ PAGE.dash = async ()=>{
       class="tab on"
       data-t="0"
     >
-      매출 현황
+      Sales Dashboard
     </button>
 
     <button
@@ -749,287 +1357,285 @@ PAGE.dash = async ()=>{
 
 
   <!-- ======================================================
-       0. 매출 현황
+       Sales Dashboard
        ====================================================== -->
 
-  <div data-pane="0">
+  <div
+    data-pane="0"
+    class="fdash"
+  >
 
 
-    <!-- 연간 목표 / 실제 매출 -->
+    <!-- KPI -->
 
-    <div class="card saleshero mb">
+    <div class="f-kpis">
 
-      <div class="saleshero-top">
 
-        <div>
+      <div class="f-kpi">
 
-          <div class="saleshero-title">
-            ${f.year}년 매출 목표 달성 현황
-          </div>
-
-          <div class="saleshero-sub">
-            계약 등록 시 생성되는 SALES의 확정 매출을 기준으로 집계합니다.
-          </div>
-
+        <div class="label">
+          이번달 신규문의
         </div>
 
-        <span class="mocktag">
-          목표 · 비용 MOCK 기준
-        </span>
-
-      </div>
-
-
-      <div class="saleshero-grid">
-
-        <div class="saleshero-metric">
-
-          <div class="lb">
-            당해년도 매출 목표
-          </div>
-
-          <div class="vl">
-            ${EOK(f.target)}
-          </div>
-
+        <div class="value">
+          ${k.newLeads}
         </div>
 
-
-        <div class="saleshero-metric actual">
-
-          <div class="lb">
-            당해년도 실제 매출
-          </div>
-
-          <div class="vl">
-            ${EOK(k.yearSales)}
-          </div>
-
+        <div class="sub">
+          Leads
         </div>
 
       </div>
 
 
-      <div
-        class="salesprogress"
-        title="목표 달성률 ${f.achievementRate}%"
-      >
+      <div class="f-kpi">
 
-        <i
-          style="width:${achievementWidth}%"
-        ></i>
-
-      </div>
-
-
-      <div class="saleshero-foot">
-
-        <span>
-          목표 달성률
-          <strong>
-            ${f.achievementRate}%
-          </strong>
-        </span>
-
-        <span>
-
-          <strong
-            class="${
-              Number(
-                f.remainingTarget
-              ) <= 0
-                ? 'good'
-                : 'bad'
-            }"
-          >
-            ${remainingText}
-          </strong>
-
-        </span>
-
-      </div>
-
-    </div>
-
-
-    <!-- 핵심 매출 KPI -->
-
-    <div class="kpis">
-
-      <div class="kpi fin-kpi">
-
-        <div class="lb">
-          이번달 매출
+        <div class="label">
+          진행 중 영업건
         </div>
 
-        <div class="vl">
-          ${EOK(k.monthSales)}
+        <div class="value">
+          ${k.openOpps}
         </div>
 
-        <div class="df">
-          계약 기준 확정 매출
+        <div class="sub">
+          Open deals
         </div>
 
       </div>
 
 
-      <div class="kpi fin-kpi">
+      <div class="f-kpi">
 
-        <div class="lb">
-          영업이익
+        <div class="label">
+          이번달 계약완료
+        </div>
+
+        <div class="value">
+          ${k.wonCount}
+        </div>
+
+        <div class="sub">
+          Won
+        </div>
+
+      </div>
+
+
+      <div class="f-kpi">
+
+        <div class="label">
+          올해 매출
+        </div>
+
+        <div class="value">
+          ${EOK(k.yearSales)}
         </div>
 
         <div
-          class="vl ${
-            Number(
-              f.operatingProfit
-            ) >= 0
-              ? 'profit-positive'
-              : 'profit-negative'
-          }"
+          class="
+            sub
+            ${monthChangeClass}
+          "
         >
-          ${EOK(f.operatingProfit)}
-        </div>
-
-        <div class="df">
-          실제 매출 - 누적 비용
-          ${EOK(f.cost)}
+          ${monthChangeText}
         </div>
 
       </div>
 
 
-      <div class="kpi fin-kpi">
+      <div class="f-kpi">
 
-        <div class="lb">
-          영업이익률
+        <div class="label">
+          Open Pipeline
         </div>
 
-        <div class="vl">
-
-          ${f.operatingMargin}
-
-          <small>
-            %
-          </small>
-
+        <div class="value">
+          ${EOK(
+            f.openPipelineAmount
+          )}
         </div>
 
-        <div class="df">
-          비용은 현재 임시 기준값
+        <div class="sub">
+          가중
+          ${EOK(
+            f.weightedOpenPipeline
+          )}
+        </div>
+
+      </div>
+
+
+      <div class="f-kpi">
+
+        <div class="label">
+          목표 달성률
+        </div>
+
+        <div class="value">
+          ${achievementRate.toFixed(1)}%
+        </div>
+
+        <div
+          class="
+            sub
+            ${
+              Number(
+                f.paceGap
+              ) >= 0
+                ? 'up'
+                : 'down'
+            }
+          "
+        >
+
+          기간 진도 대비
+
+          ${
+            Number(
+              f.paceGap
+            ) > 0
+              ? '+'
+              : ''
+          }
+
+          ${Number(
+            f.paceGap
+          ).toFixed(1)}%p
+
         </div>
 
       </div>
 
-
-      <div class="kpi fin-kpi">
-
-        <div class="lb">
-          연말 예상 매출
-        </div>
-
-        <div class="vl">
-          ${EOK(f.forecastSales)}
-        </div>
-
-        <div class="df">
-          실제 + 연내 가중 Pipeline
-        </div>
-
-      </div>
 
     </div>
 
 
-    <!-- 월별 매출 / 제품별 매출 -->
+    <!-- ====================================================
+         Trend
+         ==================================================== -->
 
-    <div class="split2 mb">
+    <div class="f-row-main">
 
 
       <!-- 월별 매출 -->
 
       <div class="card">
 
-        <div class="ct">
+        <div class="f-card-title">
 
-          <span class="ico">
-            ▥
-          </span>
+          월별 매출 추이
 
-          ${f.year} 월별 매출
-
-          <span class="more">
-            확정 매출
+          <span class="right">
+            최근 6개월
           </span>
 
         </div>
 
 
-        <div class="revenue-list stack">
+        <div class="f-chart">
 
           ${
-            monthSales.length
+            fLineChart(
+              salesTrend,
+              'amount',
+              value =>
+                EOK(
+                  value
+                ),
+              '#20c997'
+            )
+          }
 
-              ? monthSales
+        </div>
+
+      </div>
+
+
+      <!-- 계약 추이 -->
+
+      <div class="card">
+
+        <div class="f-card-title">
+
+          계약 완료 추이
+
+          <span class="right">
+            최근 6개월
+          </span>
+
+        </div>
+
+
+        <div class="f-chart">
+
+          ${
+            fLineChart(
+              wonTrend,
+              'count',
+              value =>
+                value +
+                '건',
+              '#2f6bff'
+            )
+          }
+
+        </div>
+
+      </div>
+
+
+      <!-- 고객사 매출 -->
+
+      <div class="card">
+
+        <div class="f-card-title">
+          고객사 매출 TOP 5
+        </div>
+
+
+        <div class="f-leader">
+
+          ${
+            topAccounts.length
+
+              ? topAccounts
                   .map(
-                    (
-                      m,
-                      i
-                    ) =>
+                    a =>
           `
 
-            <div class="srow">
+            <div class="f-leader-row">
 
-              <div class="nm">
-                ${
-                  esc(
-                    String(
-                      m.month
-                    )
-                    .slice(
-                      5
-                    )
-                  )
-                }월
+              <div
+                class="f-leader-name"
+                title="${esc(a.accountName)}"
+              >
+                ${esc(a.accountName)}
               </div>
 
 
-              <div class="bar">
+              <div class="f-leader-bar">
 
                 <i
                   style="
                     width:${
                       Math.max(
-                        (
-                          Number(
-                            m.amount
-                          ) ||
-                          0
-                        ) /
-                        maxMonthSales *
-                        100,
-
                         Number(
-                          m.amount
-                        )
-                          ? 2
-                          : 0
+                          a.amount
+                        ) /
+                        maxAccount *
+                        100,
+                        4
                       )
-                    }%;
-                    background:${
-                      PAL[
-                        i %
-                        PAL.length
-                      ]
-                    }
+                    }%
                   "
                 ></i>
 
               </div>
 
 
-              <div class="rt">
-                ${EOK(m.amount)}
+              <div class="f-leader-value">
+                ${EOK(a.amount)}
               </div>
 
             </div>
@@ -1049,107 +1655,166 @@ PAGE.dash = async ()=>{
 
       </div>
 
+    </div>
 
-      <!-- 제품 / 서비스별 매출 -->
+
+    <!-- ====================================================
+         Pipeline / Deals / Forecast
+         ==================================================== -->
+
+    <div class="f-row-bottom">
+
+
+      <!-- Pipeline -->
 
       <div class="card">
 
-        <div class="ct">
-
-          <span
-            class="ico"
-            style="
-              background:var(--green-s);
-              color:var(--green)
-            "
-          >
-            ◈
-          </span>
-
-          제품 / 서비스별 매출
-
-          <span class="more">
-            당해년도
-          </span>
-
+        <div class="f-card-title">
+          Open Pipeline
         </div>
 
+        ${
+          fPipelineDonut(
+            d.pipeline
+          )
+        }
 
-        <div class="section-note">
-          별도 사업구분 컬럼이 없으므로 실제 영업건의 제품/서비스 값을 기준으로 집계합니다.
-        </div>
+      </div>
 
 
-        <div class="revenue-list stack">
+      <!-- Top Open Deals -->
+
+      <div class="card">
+
+        <div class="f-card-title">
+
+          주요 진행 영업건
 
           ${
-            productSales.length
+            Number(
+              f.missingExpectedCloseDateCount
+            ) > 0
 
-              ? productSales
-                  .map(
-                    (
-                      p,
-                      i
-                    ) =>
-          `
+              ? `
+                <button
+                  class="f-quality"
+                  onclick="go('opp')"
+                >
+                  계약일 미입력
+                  ${f.missingExpectedCloseDateCount}건
+                </button>
+              `
 
-            <div class="srow">
+              : ''
+          }
 
-              <div
-                class="nm"
-                title="${esc(p.product)}"
-              >
-                ${esc(p.product)}
-              </div>
+        </div>
 
 
-              <div class="bar">
+        <div class="f-deals">
 
-                <i
-                  style="
-                    width:${
-                      Math.max(
-                        (
-                          Number(
-                            p.amount
-                          ) ||
-                          0
-                        ) /
-                        maxProductSales *
-                        100,
+          ${
+            (
+              d.topOpenDeals ||
+              []
+            )
+            .length
 
-                        Number(
-                          p.amount
+              ? `
+
+                <table>
+
+                  <thead>
+
+                    <tr>
+
+                      <th>
+                        고객사
+                      </th>
+
+                      <th>
+                        단계
+                      </th>
+
+                      <th>
+                        예상금액
+                      </th>
+
+                      <th>
+                        계약예정
+                      </th>
+
+                    </tr>
+
+                  </thead>
+
+
+                  <tbody>
+
+                    ${
+                      d.topOpenDeals
+                        .map(
+                          o =>
+                    `
+
+                      <tr
+                        onclick="
+                          openOpp(
+                            '${o.opportunityId}'
+                          )
+                        "
+                      >
+
+                        <td>
+                          ${esc(o.accountName)}
+                        </td>
+
+                        <td>
+
+                          <span
+                            class="
+                              badge
+                              ${
+                                BG(
+                                  o.stage
+                                )
+                              }
+                            "
+                          >
+                            ${esc(o.stage)}
+                          </span>
+
+                        </td>
+
+                        <td class="r">
+                          ${EOK(o.expectedAmount)}
+                        </td>
+
+                        <td>
+                          ${
+                            esc(
+                              o.expectedCloseDate ||
+                              '-'
+                            )
+                          }
+                        </td>
+
+                      </tr>
+
+                    `
                         )
-                          ? 2
-                          : 0
-                      )
-                    }%;
-                    background:${
-                      PAL[
-                        i %
-                        PAL.length
-                      ]
+                        .join('')
                     }
-                  "
-                ></i>
 
-              </div>
+                  </tbody>
 
+                </table>
 
-              <div class="rt">
-                ${EOK(p.amount)}
-              </div>
-
-            </div>
-
-          `
-                  )
-                  .join('')
+              `
 
               : `
                 <div class="empty">
-                  제품별 매출 데이터가 없습니다.
+                  진행 영업건이 없습니다.
                 </div>
               `
           }
@@ -1158,143 +1823,133 @@ PAGE.dash = async ()=>{
 
       </div>
 
-    </div>
 
+      <!-- Forecast -->
 
-    <!-- 목표 달성 전망 -->
+      <div class="card">
 
-    <div class="card forecastbox mb">
-
-      <div class="ct">
-
-        <span
-          class="ico"
-          style="
-            background:var(--purple-s);
-            color:var(--purple)
-          "
-        >
-          ↗
-        </span>
-
-        목표 달성 전망
-
-        <span class="more">
-          가중 Pipeline 반영
-        </span>
-
-      </div>
-
-
-      <div class="forecast-grid">
-
-
-        <div class="forecast-item">
-
-          <div class="lb">
-            현재 실제 매출
-          </div>
-
-          <div class="vl">
-            ${EOK(k.yearSales)}
-          </div>
-
+        <div class="f-card-title">
+          Forecast vs Actual
         </div>
 
 
-        <div class="forecast-item">
+        <div class="f-forecast">
 
-          <div class="lb">
-            연내 가중 Pipeline
+
+          <div class="f-forecast-block">
+
+            <div class="f-forecast-label">
+              Forecast
+            </div>
+
+            <div class="f-forecast-value blue">
+              ${EOK(f.forecastSales)}
+            </div>
+
           </div>
 
-          <div class="vl">
-            + ${EOK(
-              f.weightedPipelineThisYear
-            )}
+
+          <div class="f-forecast-divider"></div>
+
+
+          <div class="f-forecast-block">
+
+            <div class="f-forecast-label">
+              Actual
+            </div>
+
+            <div class="f-forecast-value">
+              ${EOK(k.yearSales)}
+            </div>
+
           </div>
 
-        </div>
+
+          <div class="f-forecast-divider"></div>
 
 
-        <div class="forecast-item focus">
+          <div class="f-forecast-block">
 
-          <div class="lb">
-            연말 예상 매출
+            <div class="f-forecast-label">
+              Target
+            </div>
+
+            <div class="f-forecast-value">
+              ${EOK(f.target)}
+            </div>
+
           </div>
 
-          <div class="vl">
-            ${EOK(f.forecastSales)}
+
+          <div class="f-progress">
+
+            <i
+              style="
+                width:${
+                  Math.min(
+                    forecastAchievement,
+                    100
+                  )
+                }%
+              "
+            ></i>
+
           </div>
 
-        </div>
 
+          <div
+            style="
+              margin-top:7px;
+              font-size:11px;
+              font-weight:750;
+              color:${
+                Number(
+                  f.forecastGap
+                ) <= 0
+                  ? 'var(--green)'
+                  : 'var(--red)'
+              }
+            "
+          >
 
-        <div class="forecast-item">
-
-          <div class="lb">
-            예상 달성률
-          </div>
-
-          <div class="vl">
-            ${f.forecastAchievementRate}%
-          </div>
-
-        </div>
-
-      </div>
-
-
-      <div
-        class="salesprogress"
-        title="예상 목표 달성률 ${f.forecastAchievementRate}%"
-      >
-
-        <i
-          style="width:${forecastWidth}%"
-        ></i>
-
-      </div>
-
-
-      <div class="forecast-summary">
-
-        <span>
-          연간 목표
-          <b>
-            ${EOK(f.target)}
-          </b>
-        </span>
-
-        <span>
-
-          <b
-            class="${
+            ${
               Number(
                 f.forecastGap
-              ) <= 0
-                ? 'profit-positive'
-                : 'profit-negative'
-            }"
-          >
-            ${gapText}
-          </b>
+              ) > 0
 
-        </span>
+                ? (
+                    EOK(
+                      f.forecastGap
+                    ) +
+                    ' 부족 예상'
+                  )
 
-      </div>
+                : (
+                    EOK(
+                      Math.abs(
+                        Number(
+                          f.forecastGap
+                        )
+                      )
+                    ) +
+                    ' 초과 예상'
+                  )
+            }
 
+          </div>
 
-      <div class="forecast-note">
-        ※ 연내 가중 Pipeline은 예상 계약일이 ${f.year}년인 진행 영업건에 단계별 확도(STAGE_PROB)를 적용해 계산합니다.
+        </div>
+
       </div>
 
     </div>
 
 
-    <!-- 내 할 일 -->
+    <!-- ====================================================
+         Action Center
+         ==================================================== -->
 
-    <div class="card mb">
+    <div class="card f-action-card">
 
       <div class="ct">
 
@@ -1322,110 +1977,21 @@ PAGE.dash = async ()=>{
 
       </div>
 
+
       ${todoHtml(d)}
 
     </div>
 
 
-    <!-- 최근 도입 문의 -->
-
-    <div class="card">
-
-      <div class="ct">
-
-        <span class="ico">
-          ✉
-        </span>
-
-        최근 도입문의
-
-        <span class="more">
-          영업 선행지표
-        </span>
-
-      </div>
-
-
-      ${
-        tbl(
-          [
-            '문의일',
-            '고객사',
-            '담당자',
-            '유입경로',
-            '문의내용',
-            '담당 영업',
-            '상태'
-          ],
-
-          d.recentLeads
-            .map(
-              l =>
-      `
-
-        <tr
-          onclick="
-            openLead(
-              '${l.leadId}'
-            )
-          "
-        >
-
-          <td>
-            ${esc(l.inquiryDate)}
-          </td>
-
-          <td class="nm">
-            ${esc(l.accountName)}
-          </td>
-
-          <td>
-            ${esc(l.contactName)}
-          </td>
-
-          <td>
-            ${esc(l.source)}
-          </td>
-
-          <td>
-            ${esc(l.inquiryContent)}
-          </td>
-
-          <td>
-            ${esc(
-              l.ownerName ||
-              '-'
-            )}
-          </td>
-
-          <td>
-
-            <span
-              class="badge ${
-                BG(
-                  l.status
-                )
-              }"
-            >
-              ${esc(l.status)}
-            </span>
-
-          </td>
-
-        </tr>
-
-      `
-            )
-        )
-      }
-
+    <div class="f-note">
+      ※ 목표·비용은 임시값 · Forecast는 연내 가중 Pipeline 반영
     </div>
 
   </div>
 
 
   <!-- ======================================================
-       1. 영업 분석
+       영업 분석
        ====================================================== -->
 
   <div
@@ -1441,7 +2007,7 @@ PAGE.dash = async ()=>{
 
 
   <!-- ======================================================
-       2. Follow-up
+       Follow-up
        ====================================================== -->
 
   <div
@@ -1475,89 +2041,84 @@ PAGE.dash = async ()=>{
           d.recentActivities
             .map(
               a =>
-      `
+        `
 
-        <div class="tl">
+          <div class="tl">
 
-          <div class="ic">
+            <div class="ic">
 
-            ${
-              a.activityType ===
-                '전화'
-                ? '📞'
-                : a.activityType ===
-                    '이메일'
-                  ? '✉️'
+              ${
+                a.activityType ===
+                  '전화'
+                  ? '📞'
+
                   : a.activityType ===
-                      '미팅'
-                    ? '👥'
-                    : '•'
-            }
+                      '이메일'
+                    ? '✉️'
 
-          </div>
+                    : a.activityType ===
+                        '미팅'
+                      ? '👥'
 
-
-          <div class="bd">
-
-            <b>
-
-              ${
-                esc(
-                  a.accountName ||
-                  '-'
-                )
+                      : '•'
               }
 
-              ·
+            </div>
+
+
+            <div class="bd">
+
+              <b>
+
+                ${
+                  esc(
+                    a.accountName ||
+                    '-'
+                  )
+                }
+
+                ·
+
+                ${esc(a.activityType)}
+
+              </b>
+
+              <p>
+                ${esc(a.content)}
+              </p>
 
               ${
-                esc(
-                  a.activityType
-                )
+                a.nextActionDate
+                  ? `
+                    <p
+                      style="
+                        color:var(--blue);
+                        font-weight:700
+                      "
+                    >
+                      다음 액션 ·
+                      ${esc(a.nextActionDate)}
+                    </p>
+                  `
+                  : ''
               }
 
-            </b>
+            </div>
 
-            <p>
-              ${esc(a.content)}
-            </p>
 
-            ${
-              a.nextActionDate
+            <div class="dt">
 
-                ? `
+              ${esc(a.activityDate)}
 
-                  <p
-                    style="
-                      color:var(--blue);
-                      font-weight:700
-                    "
-                  >
-                    다음 액션 ·
-                    ${esc(a.nextActionDate)}
-                  </p>
+              <br>
 
-                `
+              ${esc(a.ownerName)}
 
-                : ''
-            }
+            </div>
 
           </div>
 
-
-          <div class="dt">
-
-            ${esc(a.activityDate)}
-
-            <br>
-
-            ${esc(a.ownerName)}
-
-          </div>
-
-        </div>
-
-      `
+        `
             )
             .join('') ||
 
@@ -1601,40 +2162,40 @@ PAGE.dash = async ()=>{
             d.followUps
               .map(
                 f =>
-        `
+          `
 
-          <tr
-            onclick="${
-              f.opportunityId
-                ? `openOpp('${f.opportunityId}')`
-                : ''
-            }"
-          >
-
-            <td class="nm">
-              ${esc(
-                f.accountName ||
-                '-'
-              )}
-            </td>
-
-            <td>
-              ${esc(f.content)}
-            </td>
-
-            <td
-              style="${
-                f.overdueDays > 0
-                  ? 'color:var(--red);font-weight:800'
+            <tr
+              onclick="${
+                f.opportunityId
+                  ? `openOpp('${f.opportunityId}')`
                   : ''
               }"
             >
-              ${esc(f.nextActionDate)}
-            </td>
 
-          </tr>
+              <td class="nm">
+                ${esc(
+                  f.accountName ||
+                  '-'
+                )}
+              </td>
 
-        `
+              <td>
+                ${esc(f.content)}
+              </td>
+
+              <td
+                style="${
+                  f.overdueDays > 0
+                    ? 'color:var(--red);font-weight:800'
+                    : ''
+                }"
+              >
+                ${esc(f.nextActionDate)}
+              </td>
+
+            </tr>
+
+          `
               )
           )
         }
@@ -1648,17 +2209,12 @@ PAGE.dash = async ()=>{
   `;
 
 
-  /*
-   * 기존 탭 바인딩
-   */
   bindTabs();
 
 
-  /*
-   * 사이드바 미대응 문의 Badge
-   */
   const cnt =
     d.staleLeads.length;
+
 
   const badge =
     document
@@ -1666,8 +2222,10 @@ PAGE.dash = async ()=>{
         'leadCnt'
       );
 
+
   badge.textContent =
     cnt;
+
 
   badge
     .classList

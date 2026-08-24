@@ -1,30 +1,13 @@
 /**
  * DashboardService.gs
- * 대시보드 집계 — 기획서 5항 / 21항
+ * Freshsales-style Sales Dashboard
  */
 
 
-/**
- * ============================================================
- * 대시보드 임시 경영 기준값 (MOCK)
- * ============================================================
- *
- * 현재 Google Sheet DB에는
- * 목표 / 비용 컬럼을 추가하지 않는다.
- *
- * UI 검증 단계에서 아래 두 값만
- * 임시 기준값으로 사용한다.
- *
- * annualSalesTarget
- * = 당해년도 연간 매출 목표
- *
- * ytdCost
- * = 당해년도 현재까지 누적 비용
- *
- * UI가 확정되면
- * 이 두 값만 Script Properties로
- * 옮기면 된다.
- */
+/* ============================================================
+ * UI 검증용 임시 경영 기준값
+ * ============================================================ */
+
 const DASHBOARD_MOCK = {
 
   annualSalesTarget:
@@ -36,10 +19,10 @@ const DASHBOARD_MOCK = {
 };
 
 
-/**
- * 화면 진입 시
- * 한 번에 받아가는 데이터
- */
+/* ============================================================
+ * Bootstrap
+ * ============================================================ */
+
 function getBootstrap() {
 
   return {
@@ -55,14 +38,11 @@ function getBootstrap() {
 
     users:
       plain_(
-        readAll_(
-          'USERS'
-        )
-        .filter(
-          u =>
-            u.active ===
-            true
-        )
+        readAll_('USERS')
+          .filter(
+            u =>
+              u.active === true
+          )
       )
       .map(
         u => ({
@@ -82,75 +62,182 @@ function getBootstrap() {
 
     products:
       plain_(
-        readAll_(
-          'PRODUCTS'
-        )
-        .filter(
-          p =>
-            p.active ===
-            true
-        )
+        readAll_('PRODUCTS')
+          .filter(
+            p =>
+              p.active === true
+          )
       )
 
   };
 }
 
 
-/**
- * 메인 대시보드
- */
-function getDashboard(
-  scope
-) {
+/* ============================================================
+ * 연간 기간 진행률
+ * ============================================================ */
+
+function annualElapsedRate_() {
+
+  const now =
+    new Date();
+
+
+  const year =
+    Number(
+      Utilities.formatDate(
+        now,
+        CFG.TZ,
+        'yyyy'
+      )
+    );
+
+
+  const month =
+    Number(
+      Utilities.formatDate(
+        now,
+        CFG.TZ,
+        'M'
+      )
+    );
+
+
+  const day =
+    Number(
+      Utilities.formatDate(
+        now,
+        CFG.TZ,
+        'd'
+      )
+    );
+
+
+  const start =
+    new Date(
+      year,
+      0,
+      1
+    );
+
+
+  const current =
+    new Date(
+      year,
+      month - 1,
+      day
+    );
+
+
+  const nextYear =
+    new Date(
+      year + 1,
+      0,
+      1
+    );
+
+
+  const daysInYear =
+    Math.round(
+      (
+        nextYear -
+        start
+      ) /
+      86400000
+    );
+
+
+  const elapsedDays =
+    Math.floor(
+      (
+        current -
+        start
+      ) /
+      86400000
+    ) +
+    1;
+
+
+  return +(
+    elapsedDays /
+    daysInYear *
+    100
+  )
+  .toFixed(1);
+}
+
+
+/* ============================================================
+ * Dashboard
+ * ============================================================ */
+
+function getDashboard(scope) {
 
   const me =
     currentUser_();
 
+
   const mine =
-    scope ===
-    'me';
+    scope === 'me';
 
 
   const leads =
-    readAll_(
-      'LEADS'
-    )
-    .filter(
-      l =>
-        !mine ||
-        l.ownerId ===
-          me.userId
-    );
+    readAll_('LEADS')
+      .filter(
+        l =>
+          !mine ||
+          l.ownerId ===
+            me.userId
+      );
 
 
   const opps =
-    readAll_(
-      'OPPORTUNITIES'
-    )
-    .filter(
-      o =>
-        !mine ||
-        o.ownerId ===
-          me.userId
-    );
+    readAll_('OPPORTUNITIES')
+      .filter(
+        o =>
+          !mine ||
+          o.ownerId ===
+            me.userId
+      );
+
+
+  const accounts =
+    readAll_('ACCOUNTS');
+
+
+  /*
+   * Account Map
+   */
+  const accountById =
+    {};
+
+  accounts.forEach(
+    a => {
+      accountById[
+        a.accountId
+      ] = a;
+    }
+  );
+
+
+  const now =
+    new Date();
 
 
   const thisMonth =
-    ym_(
-      new Date()
-    );
+    ym_(now);
 
 
   const thisYear =
     Utilities.formatDate(
-      new Date(),
+      now,
       CFG.TZ,
       'yyyy'
     );
 
 
   /* ==========================================================
-   * 기존 영업 KPI
+   * KPI
    * ========================================================== */
 
   const newLeads =
@@ -173,8 +260,7 @@ function getDashboard(
             .indexOf(
               o.stage
             ) < 0 &&
-          o.result !==
-            false
+          o.result !== false
       );
 
 
@@ -182,20 +268,37 @@ function getDashboard(
     opps
       .filter(
         o =>
-          o.result ===
-            true &&
+          o.result === true &&
+          o.closeDate &&
           ym_(
             o.closeDate
           ) ===
-            thisMonth
+          thisMonth
       );
 
 
   /*
-   * 전체 진행 영업건
-   * 가중 예상금액
+   * 전체 Open Pipeline
    */
-  const expectedAmount =
+  const openPipelineAmount =
+    openOpps
+      .reduce(
+        (
+          sum,
+          o
+        ) =>
+          sum +
+          num_(
+            o.expectedAmount
+          ),
+        0
+      );
+
+
+  /*
+   * 전체 가중 Pipeline
+   */
+  const weightedOpenPipeline =
     openOpps
       .reduce(
         (
@@ -208,6 +311,7 @@ function getDashboard(
               o.stage
             ] ||
             0;
+
 
           return (
             sum +
@@ -226,12 +330,20 @@ function getDashboard(
 
 
   /*
-   * ==========================================================
-   * 당해년도 목표 달성 전망용 Pipeline
-   * ==========================================================
-   *
-   * 예상 계약일이
-   * 당해년도인 진행 영업건만 포함.
+   * 예상 계약일 미입력
+   */
+  const missingExpectedCloseDateCount =
+    openOpps
+      .filter(
+        o =>
+          !o.expectedCloseDate
+      )
+      .length;
+
+
+  /*
+   * 올해 안에 계약 예정인
+   * 가중 Pipeline
    */
   const weightedPipelineThisYear =
     openOpps
@@ -241,16 +353,28 @@ function getDashboard(
           if (
             !o.expectedCloseDate
           ) {
-
             return false;
-
           }
+
+
+          const d =
+            new Date(
+              o.expectedCloseDate
+            );
+
+
+          if (
+            isNaN(
+              d.getTime()
+            )
+          ) {
+            return false;
+          }
+
 
           return (
             Utilities.formatDate(
-              new Date(
-                o.expectedCloseDate
-              ),
+              d,
               CFG.TZ,
               'yyyy'
             ) ===
@@ -271,6 +395,7 @@ function getDashboard(
             ] ||
             0;
 
+
           return (
             sum +
             Math.round(
@@ -288,12 +413,11 @@ function getDashboard(
 
 
   /* ==========================================================
-   * Pipeline
+   * Pipeline Stage
    * ========================================================== */
 
   const pipeline =
-    CODES
-      .OPP_STAGE
+    CODES.OPP_STAGE
       .slice(
         0,
         7
@@ -307,9 +431,9 @@ function getDashboard(
                 o =>
                   o.stage ===
                     stage &&
-                  o.result !==
-                    false
+                  o.result !== false
               );
+
 
           return {
 
@@ -340,53 +464,185 @@ function getDashboard(
 
 
   /* ==========================================================
-   * 유입경로별 전환
+   * 주요 진행 영업건 TOP 5
+   * ========================================================== */
+
+  const topOpenDeals =
+    openOpps
+      .map(
+        o => {
+
+          const account =
+            accountById[
+              o.accountId
+            ] ||
+            {};
+
+
+          const probability =
+            STAGE_PROB[
+              o.stage
+            ] ||
+            0;
+
+
+          return {
+
+            opportunityId:
+              o.opportunityId,
+
+            accountName:
+              account.accountName ||
+              '-',
+
+            name:
+              o.name ||
+              '',
+
+            stage:
+              o.stage,
+
+            expectedAmount:
+              num_(
+                o.expectedAmount
+              ),
+
+            probability:
+              probability,
+
+            weightedAmount:
+              Math.round(
+                num_(
+                  o.expectedAmount
+                ) *
+                probability /
+                100
+              ),
+
+            expectedCloseDate:
+              o.expectedCloseDate
+                ? ymd_(
+                    o.expectedCloseDate
+                  )
+                : ''
+
+          };
+
+        }
+      )
+      .sort(
+        (
+          a,
+          b
+        ) =>
+          b.expectedAmount -
+          a.expectedAmount
+      )
+      .slice(
+        0,
+        5
+      );
+
+
+  /* ==========================================================
+   * 최근 6개월 계약 추이
+   * ========================================================== */
+
+  const wonTrend =
+    [];
+
+
+  for (
+    let i = 5;
+    i >= 0;
+    i--
+  ) {
+
+    const d =
+      new Date();
+
+
+    d.setMonth(
+      d.getMonth() -
+      i
+    );
+
+
+    const month =
+      ym_(d);
+
+
+    wonTrend.push({
+
+      month:
+        month,
+
+      count:
+        opps
+          .filter(
+            o =>
+              o.result ===
+                true &&
+              o.closeDate &&
+              ym_(
+                o.closeDate
+              ) ===
+                month
+          )
+          .length
+
+    });
+
+  }
+
+
+  /* ==========================================================
+   * Source Conversion
    * ========================================================== */
 
   const bySource =
-    CODES
-      .SOURCE
+    CODES.SOURCE
       .map(
-        src => {
+        source => {
 
-          const l =
+          const rows =
             leads
               .filter(
-                x =>
-                  x.source ===
-                    src
+                l =>
+                  l.source ===
+                  source
               );
 
+
           const won =
-            l
+            rows
               .filter(
-                x =>
-                  x.status ===
-                    '계약완료'
+                l =>
+                  l.status ===
+                  '계약완료'
               )
               .length;
+
 
           return {
 
             source:
-              src,
+              source,
 
             inquiry:
-              l.length,
+              rows.length,
 
             won:
               won,
 
             rate:
-              l.length
+              rows.length
                 ? +(
                     won /
-                    l.length *
+                    rows.length *
                     100
                   )
-                  .toFixed(
-                    1
-                  )
+                  .toFixed(1)
                 : 0
 
           };
@@ -396,11 +652,12 @@ function getDashboard(
 
 
   /* ==========================================================
-   * 실패 사유
+   * 실패사유
    * ========================================================== */
 
   const lostMap =
     {};
+
 
   leads
     .filter(
@@ -411,13 +668,18 @@ function getDashboard(
     .forEach(
       l => {
 
-        const r =
+        const reason =
           l.lostReason ||
           '기타';
 
-        lostMap[r] =
+
+        lostMap[
+          reason
+        ] =
           (
-            lostMap[r] ||
+            lostMap[
+              reason
+            ] ||
             0
           ) +
           1;
@@ -427,7 +689,7 @@ function getDashboard(
 
 
   /* ==========================================================
-   * 실제 매출
+   * Sales
    * ========================================================== */
 
   const sales =
@@ -440,9 +702,7 @@ function getDashboard(
 
 
   /* ==========================================================
-   * MOCK 목표 / 비용
-   * +
-   * 실제 매출
+   * Finance
    * ========================================================== */
 
   const target =
@@ -459,20 +719,11 @@ function getDashboard(
     );
 
 
-  /*
-   * 영업이익
-   *
-   * 현재 단계에서는
-   * 실제 매출 - MOCK 누적 비용
-   */
   const operatingProfit =
     sales.yearTotal -
     cost;
 
 
-  /*
-   * 목표 달성률
-   */
   const achievementRate =
     target
       ? +(
@@ -480,15 +731,10 @@ function getDashboard(
           target *
           100
         )
-        .toFixed(
-          1
-        )
+        .toFixed(1)
       : 0;
 
 
-  /*
-   * 영업이익률
-   */
   const operatingMargin =
     sales.yearTotal
       ? +(
@@ -496,37 +742,20 @@ function getDashboard(
           sales.yearTotal *
           100
         )
-        .toFixed(
-          1
-        )
+        .toFixed(1)
       : 0;
 
 
-  /*
-   * 목표까지 남은 금액
-   *
-   * 음수면 목표 초과
-   */
   const remainingTarget =
     target -
     sales.yearTotal;
 
 
-  /*
-   * 연말 예상 매출
-   *
-   * 확정매출
-   * +
-   * 당해년도 가중 Pipeline
-   */
   const forecastSales =
     sales.yearTotal +
     weightedPipelineThisYear;
 
 
-  /*
-   * 연말 예상 달성률
-   */
   const forecastAchievementRate =
     target
       ? +(
@@ -534,24 +763,29 @@ function getDashboard(
           target *
           100
         )
-        .toFixed(
-          1
-        )
+        .toFixed(1)
       : 0;
 
 
-  /*
-   * 연말 예상 Gap
-   *
-   * 음수면 목표 초과 예상
-   */
   const forecastGap =
     target -
     forecastSales;
 
 
+  const elapsedRate =
+    annualElapsedRate_();
+
+
+  const paceGap =
+    +(
+      achievementRate -
+      elapsedRate
+    )
+    .toFixed(1);
+
+
   /* ==========================================================
-   * 수주율
+   * Win rate
    * ========================================================== */
 
   const closedWon =
@@ -576,10 +810,6 @@ function getDashboard(
 
   return {
 
-    /*
-     * 신규:
-     * 매출 중심 경영 KPI
-     */
     finance: {
 
       year:
@@ -605,6 +835,18 @@ function getDashboard(
       remainingTarget:
         remainingTarget,
 
+      elapsedRate:
+        elapsedRate,
+
+      paceGap:
+        paceGap,
+
+      openPipelineAmount:
+        openPipelineAmount,
+
+      weightedOpenPipeline:
+        weightedOpenPipeline,
+
       weightedPipelineThisYear:
         weightedPipelineThisYear,
 
@@ -617,6 +859,15 @@ function getDashboard(
       forecastGap:
         forecastGap,
 
+      missingExpectedCloseDateCount:
+        missingExpectedCloseDateCount,
+
+      previousMonthSamePeriodTotal:
+        sales.previousMonthSamePeriodTotal,
+
+      monthChangeRate:
+        sales.monthChangeRate,
+
       isMockTarget:
         true,
 
@@ -626,9 +877,6 @@ function getDashboard(
     },
 
 
-    /*
-     * 기존 KPI
-     */
     kpi: {
 
       newLeads:
@@ -641,7 +889,7 @@ function getDashboard(
         wonThisMonth.length,
 
       expectedAmount:
-        expectedAmount,
+        weightedOpenPipeline,
 
       monthSales:
         sales.monthTotal,
@@ -662,9 +910,7 @@ function getDashboard(
               ) *
               100
             )
-            .toFixed(
-              1
-            )
+            .toFixed(1)
           : 0
 
     },
@@ -672,6 +918,14 @@ function getDashboard(
 
     pipeline:
       pipeline,
+
+
+    topOpenDeals:
+      topOpenDeals,
+
+
+    wonTrend:
+      wonTrend,
 
 
     bySource:
@@ -692,39 +946,27 @@ function getDashboard(
         })
       )
       .sort(
-        (a, b) =>
+        (
+          a,
+          b
+        ) =>
           b.count -
           a.count
       ),
 
 
-    /*
-     * 기존
-     */
     salesByType:
       sales.byType,
 
 
-    /*
-     * 신규:
-     * 당해년도 월별 매출
-     */
     salesByMonth:
       sales.yearByMonth,
 
 
-    /*
-     * 신규:
-     * 제품 / 서비스별 실제 매출
-     */
     salesByProduct:
       sales.byProduct,
 
 
-    /*
-     * 필요할 경우
-     * 이후 UI에 사용할 수 있음.
-     */
     topSalesAccounts:
       sales.topAccountsYear,
 
@@ -750,13 +992,11 @@ function getDashboard(
 
 
     staleLeads:
-      getStaleLeads(
-        1
-      )
-      .slice(
-        0,
-        5
-      ),
+      getStaleLeads(1)
+        .slice(
+          0,
+          5
+        ),
 
 
     endingSoon:
@@ -774,7 +1014,10 @@ function getDashboard(
             0
       )
       .sort(
-        (a, b) =>
+        (
+          a,
+          b
+        ) =>
           a.daysToEnd -
           b.daysToEnd
       )
@@ -795,32 +1038,26 @@ function getDashboard(
 
 
 /* ============================================================
- * 전환 분석 탭
+ * 전환 분석
  * ============================================================ */
 
 function getConversionReport() {
 
   const leads =
-    readAll_(
-      'LEADS'
-    );
+    readAll_('LEADS');
+
 
   const opps =
-    readAll_(
-      'OPPORTUNITIES'
-    );
+    readAll_('OPPORTUNITIES');
+
 
   const quotes =
-    readAll_(
-      'QUOTES'
-    );
+    readAll_('QUOTES');
 
 
-  /*
-   * 월별 문의 / 견적 / 계약
-   */
   const months =
     [];
+
 
   for (
     let i = 5;
@@ -831,13 +1068,16 @@ function getConversionReport() {
     const d =
       new Date();
 
+
     d.setMonth(
       d.getMonth() -
       i
     );
 
+
     const k =
       ym_(d);
+
 
     months.push({
 
@@ -872,10 +1112,11 @@ function getConversionReport() {
             o =>
               o.result ===
                 true &&
+              o.closeDate &&
               ym_(
                 o.closeDate
               ) ===
-              k
+                k
           )
           .length
 
@@ -884,9 +1125,6 @@ function getConversionReport() {
   }
 
 
-  /*
-   * 제품별
-   */
   const products =
     {};
 
@@ -897,6 +1135,7 @@ function getConversionReport() {
       const p =
         l.product ||
         '미지정';
+
 
       products[p] =
         products[p] ||
@@ -913,6 +1152,7 @@ function getConversionReport() {
           won:
             0
         };
+
 
       products[p]
         .inquiry++;
@@ -928,6 +1168,7 @@ function getConversionReport() {
         o.product ||
         '미지정';
 
+
       products[p] =
         products[p] ||
         {
@@ -943,6 +1184,7 @@ function getConversionReport() {
           won:
             0
         };
+
 
       if (
         o.result ===
@@ -963,11 +1205,12 @@ function getConversionReport() {
 
       const o =
         opps
-          .filter(
+          .find(
             x =>
               x.opportunityId ===
               q.opportunityId
-          )[0];
+          );
+
 
       const p =
         (
@@ -975,6 +1218,7 @@ function getConversionReport() {
           o.product
         ) ||
         '미지정';
+
 
       products[p] =
         products[p] ||
@@ -992,6 +1236,7 @@ function getConversionReport() {
             0
         };
 
+
       products[p]
         .quote++;
 
@@ -999,9 +1244,21 @@ function getConversionReport() {
   );
 
 
-  /*
-   * 평균 계약 소요일
-   */
+  const leadById =
+    {};
+
+
+  leads.forEach(
+    l => {
+
+      leadById[
+        l.leadId
+      ] = l;
+
+    }
+  );
+
+
   const durations =
     opps
       .filter(
@@ -1015,10 +1272,10 @@ function getConversionReport() {
         o => {
 
           const l =
-            findById_(
-              'LEADS',
+            leadById[
               o.leadId
-            );
+            ];
+
 
           return l
             ? daysBetween_(
@@ -1094,9 +1351,7 @@ function getConversionReport() {
             quotes.length *
             100
           )
-          .toFixed(
-            1
-          )
+          .toFixed(1)
         : 0,
 
     leadToWin:
@@ -1106,9 +1361,7 @@ function getConversionReport() {
             leads.length *
             100
           )
-          .toFixed(
-            1
-          )
+          .toFixed(1)
         : 0
 
   };
