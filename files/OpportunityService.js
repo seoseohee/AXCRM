@@ -771,3 +771,43 @@ function loseOpportunity(opportunityId, lostReason) {
   });
   return plain_(opp);
 }
+
+/* ============================================================
+ * 계약 전 파이프라인 병목 현황 (관리자/영업 공용)
+ * ownerId='' → 전사, ownerId 지정 → 해당 담당자.
+ * 각 단계별 건수 · 가중예상금액 · '정체'(다음 액션 없음/지연) 건수를 집계한다.
+ * 정체 = actionState 가 'none'(다음 할 일 없음) 또는 'overdue'(지연).
+ * ============================================================ */
+function getPipelineHealth(ownerId) {
+  const filter = { openOnly: true };
+  if (ownerId) filter.ownerId = ownerId;
+
+  // listOpportunities 가 이미 stage · expectedAmount · weightedAmount · actionState 를 계산해 준다.
+  const rows = listOpportunities(filter);
+
+  // 계약 전 단계만 (신규문의 ~ 계약협의). 계약완료/운영/종료는 openOnly 로 이미 제외됨.
+  const preStages = CODES.OPP_STAGE.slice(0, 6);
+
+  const stat = {};
+  preStages.forEach(s => {
+    stat[s] = { stage: s, count: 0, expectedAmount: 0, weightedAmount: 0, stuck: 0 };
+  });
+
+  let tCount = 0, tExp = 0, tW = 0, tStuck = 0;
+
+  rows.forEach(o => {
+    const st = stat[o.stage];
+    if (!st) return;
+    const stuck = (o.actionState === 'none' || o.actionState === 'overdue');
+    st.count++;                        tCount++;
+    st.expectedAmount += num_(o.expectedAmount); tExp += num_(o.expectedAmount);
+    st.weightedAmount += num_(o.weightedAmount); tW   += num_(o.weightedAmount);
+    if (stuck) { st.stuck++;           tStuck++; }
+  });
+
+  return {
+    ownerId: ownerId || '',
+    stages: preStages.map(s => stat[s]),
+    totals: { count: tCount, expectedAmount: tExp, weightedAmount: tW, stuck: tStuck }
+  };
+}
