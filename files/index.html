@@ -175,6 +175,326 @@ td.r{text-align:right;font-weight:800}
 .flow b.done{background:var(--blue-s);color:var(--blue)}
 .empty{padding:36px;text-align:center;color:var(--ink3);font-size:13px;font-weight:600}
 
+/* ============================================================
+ * Customer Lifecycle
+ * ============================================================ */
+
+.life-shell{
+  border:1px solid #dfe4ec;
+  border-radius:12px;
+  background:#fff;
+  padding:14px 16px;
+  margin-bottom:18px
+}
+
+.life-top{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px
+}
+
+.life-top b{
+  font-size:13.5px;
+  font-weight:800
+}
+
+.life-top span{
+  font-size:10.5px;
+  color:var(--ink3);
+  font-weight:600
+}
+
+.life-scroll{
+  overflow-x:auto
+}
+
+.life-path{
+  min-width:1050px;
+  display:flex;
+  align-items:center
+}
+
+.life-node{
+  min-width:76px;
+  height:56px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  background:#f5f6f8;
+  border:1px solid transparent;
+  border-radius:9px;
+  color:#999eaa
+}
+
+.life-node b{
+  font-size:10.5px;
+  white-space:nowrap
+}
+
+.life-dot{
+  width:21px;
+  height:21px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:#e5e7ec;
+  font-size:9px;
+  font-weight:800
+}
+
+.life-node.done{
+  background:#f1f5ff;
+  color:#5571bf
+}
+
+.life-node.done .life-dot{
+  background:#dce7ff;
+  color:var(--blue)
+}
+
+.life-node.current{
+  background:var(--blue-s);
+  color:var(--blue);
+  border-color:#cad7ff
+}
+
+.life-node.current .life-dot{
+  background:var(--blue);
+  color:#fff
+}
+
+.life-node.current.phase-customer{
+  background:var(--green-s);
+  color:#0b8f6b;
+  border-color:#bee8dc
+}
+
+.life-node.current.phase-customer .life-dot{
+  background:var(--green);
+  color:#fff
+}
+
+.life-node.clickable{
+  cursor:pointer
+}
+
+.life-node.clickable:hover{
+  border-color:var(--blue)
+}
+
+.life-arrow{
+  margin:0 4px;
+  color:#c4c8d0;
+  font-size:17px
+}
+
+
+/* Lead next step */
+
+.lead-hint{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 15px;
+  margin-bottom:18px;
+  border-radius:10px;
+  border:1px solid var(--line)
+}
+
+.lead-hint>div{
+  flex:1
+}
+
+.lead-hint b{
+  display:block;
+  font-size:12.5px
+}
+
+.lead-hint span{
+  display:block;
+  margin-top:3px;
+  font-size:11px;
+  color:var(--ink3)
+}
+
+.lead-hint.warn{
+  background:var(--amber-s)
+}
+
+.lead-hint.ready{
+  background:var(--blue-s)
+}
+
+.lead-hint.converted{
+  background:var(--green-s)
+}
+
+
+/* Next Action */
+
+.opp-next{
+  display:grid;
+  grid-template-columns:1.4fr .9fr auto;
+  gap:16px;
+  align-items:center;
+  padding:14px 16px;
+  margin-bottom:18px;
+  border:1px solid var(--line);
+  border-left:4px solid #bbb;
+  border-radius:11px
+}
+
+.opp-next.next-overdue{
+  border-left-color:var(--red);
+  background:#fffafb
+}
+
+.opp-next.next-today{
+  border-left-color:var(--amber);
+  background:#fffdf7
+}
+
+.opp-next.next-scheduled{
+  border-left-color:var(--blue)
+}
+
+.opp-next.next-complete{
+  border-left-color:var(--green)
+}
+
+.opp-next-kicker{
+  display:block;
+  font-size:9px;
+  font-weight:800;
+  color:var(--ink3)
+}
+
+.opp-next-main b{
+  display:block;
+  margin-top:3px;
+  font-size:15px
+}
+
+.opp-next-main>span:last-child{
+  display:block;
+  margin-top:3px;
+  font-size:10.5px;
+  color:var(--ink3)
+}
+
+.next-badge{
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:6px;
+  background:#f0f1f4;
+  font-size:10px;
+  font-weight:800
+}
+
+.next-badge.next-overdue{
+  background:var(--red-s);
+  color:var(--red)
+}
+
+.next-badge.next-today{
+  background:var(--amber-s);
+  color:#aa6d09
+}
+
+.next-badge.next-scheduled{
+  background:var(--blue-s);
+  color:var(--blue)
+}
+
+.next-badge.next-complete{
+  background:var(--green-s);
+  color:#0b8f6b
+}
+
+
+/* Pipeline */
+
+.pipeline-guide{
+  display:flex;
+  gap:7px;
+  align-items:center;
+  flex-wrap:wrap;
+  padding:11px 14px;
+  margin-bottom:14px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:10px;
+  font-size:11px;
+  color:var(--ink3)
+}
+
+.pipeline-guide strong{
+  color:var(--blue);
+  background:var(--blue-s);
+  padding:3px 7px;
+  border-radius:5px
+}
+
+.pipeline-guide i{
+  font-style:normal;
+  color:#bbb
+}
+
+.kcard .kmeta{
+  display:flex;
+  justify-content:space-between;
+  margin-top:7px;
+  font-size:10px;
+  color:var(--ink3)
+}
+
+.kcard .kaction{
+  display:flex;
+  justify-content:space-between;
+  gap:6px;
+  margin-top:9px;
+  padding:7px 8px;
+  border-radius:7px;
+  background:#f2f3f6;
+  font-size:10px;
+  font-weight:750
+}
+
+.kcard .kaction.overdue{
+  background:var(--red-s);
+  color:var(--red)
+}
+
+.kcard .kaction.today{
+  background:var(--amber-s);
+  color:#a96c07
+}
+
+.kcard .kaction.scheduled{
+  background:var(--blue-s);
+  color:var(--blue)
+}
+
+.kcard .kaction.complete{
+  background:var(--green-s);
+  color:#0b8f6b
+}
+
+.kfoot{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:7px
+}
+
+.ksource{
+  font-size:9px;
+  color:var(--ink3)
+}
+
 /* modal */
 .dim{position:fixed;inset:0;background:rgba(25,27,40,.38);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
 .modal{background:#fff;border-radius:18px;width:100%;max-width:720px;box-shadow:0 24px 70px rgba(20,22,40,.3)}
@@ -1188,8 +1508,8 @@ td.r{text-align:right;font-weight:800}
 <div class="logosub">영업 CRM</div>
     <button class="nav on" data-p="dash"><i>▦</i>대시보드</button>
     <button class="nav" data-p="lead"><i>✉</i>도입 문의<span class="cnt hide" id="leadCnt">0</span></button>
-    <button class="nav" data-p="acct"><i>◫</i>고객사</button>
     <button class="nav" data-p="opp"><i>◈</i>영업 관리</button>
+    <button class="nav" data-p="acct"><i>◫</i>고객사</button>
     <button class="nav" data-p="sales"><i>₩</i>매출 분석</button>
     <div class="navlabel">관리</div>
     <button class="nav" data-p="set"><i>⚙</i>설정</button>
@@ -1236,7 +1556,7 @@ const EOK = n => { n = Number(n)||0; return n >= 100000000 ? (n/100000000).toFix
 const BG = s => ({'신규':'b-new','초기연락':'b-new','상담':'b-run','소개/옵션안내':'b-run','견적':'b-quo',
   '계약협의':'b-quo','계약완료':'b-win','운영':'b-win','종료':'b-lose','실패':'b-lose',
   '잠재':'b-quo','기존':'b-win','휴면':'b-lose','운영예정':'b-new','운영중':'b-win','운영종료':'b-lose',
-  '작성':'b-new','전달':'b-run','수정':'b-quo','최종':'b-win','신규문의':'b-new'}[s] || 'b-lose');
+  '작성':'b-new','전달':'b-run','수정':'b-quo','최종':'b-win','신규문의':'b-new','진행':'b-run','전환':'b-quo','영업전환':'b-quo'}[s] || 'b-lose');
 const tbl = (h, rows) => rows.length
   ? `<div class="tblwrap"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
   : `<div class="empty">데이터가 없습니다.</div>`;
@@ -1256,6 +1576,262 @@ function donut(data, size=200){
 const PAL = ['#2f6bff','#12b886','#f5a524','#7b5cf0','#f0475b','#c9cdd8','#ff2e93'];
 const legend = d => `<div style="display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;margin-top:18px;font-size:12.5px;color:var(--ink2);font-weight:600">
   ${d.map(x=>`<span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:3px;background:${x.c};display:inline-block"></i>${esc(x.n)}</span>`).join('')}</div>`;
+
+function oppStageUiLabel_(stage){
+
+  return ({
+    '신규문의':'영업전환',
+    '초기연락':'초기영업',
+    '상담':'상담',
+    '소개/옵션안내':'제안/옵션',
+    '견적':'견적',
+    '계약협의':'계약협의',
+    '계약완료':'계약완료',
+    '운영':'운영',
+    '종료':'종료'
+  })[stage] || stage || '-';
+}
+
+
+function crmLifecycleHtml(
+  d,
+  interactive
+){
+
+  const lead =
+    d.lead || null;
+
+  const opp =
+    d.opportunity || null;
+
+  const ctr =
+    d.contract || null;
+
+  const life =
+    d.lifecycle || {};
+
+
+  const steps = [
+
+    {label:'문의접수',phase:'lead'},
+
+    {label:'담당배정',phase:'lead'},
+
+    {label:'최초연락',phase:'lead'},
+
+    {label:'영업전환',phase:'bridge'},
+
+    {
+      label:'초기영업',
+      phase:'sales',
+      stage:'초기연락'
+    },
+
+    {
+      label:'상담',
+      phase:'sales',
+      stage:'상담'
+    },
+
+    {
+      label:'제안/옵션',
+      phase:'sales',
+      stage:'소개/옵션안내'
+    },
+
+    {
+      label:'견적',
+      phase:'sales',
+      stage:'견적'
+    },
+
+    {
+      label:'계약협의',
+      phase:'sales',
+      stage:'계약협의'
+    },
+
+    {
+      label:'계약완료',
+      phase:'sales',
+      stage:'계약완료'
+    },
+
+    {
+      label:'운영',
+      phase:'customer'
+    },
+
+    {
+      label:'종료',
+      phase:'customer'
+    }
+
+  ];
+
+
+  let current = 0;
+
+
+  if (lead) {
+
+    if (lead.ownerId) {
+      current = 1;
+    }
+
+    if (life.contacted) {
+      current = 2;
+    }
+
+    if (lead.opportunityId) {
+      current = 3;
+    }
+
+  }
+
+
+  if (opp) {
+
+    const stageMap = {
+      '신규문의':3,
+      '초기연락':4,
+      '상담':5,
+      '소개/옵션안내':6,
+      '견적':7,
+      '계약협의':8,
+      '계약완료':9,
+      '운영':10,
+      '종료':11
+    };
+
+
+    if (
+      stageMap[opp.stage] !==
+      undefined
+    ) {
+
+      current =
+        stageMap[
+          opp.stage
+        ];
+
+    }
+
+  }
+
+
+  if (ctr) {
+
+    if (
+      ctr.operationStatus ===
+      '운영중'
+    ) {
+      current =
+        Math.max(
+          current,
+          10
+        );
+    }
+
+
+    if (
+      ctr.operationStatus ===
+      '운영종료'
+    ) {
+      current = 11;
+    }
+
+  }
+
+
+  return `
+
+    <div class="life-shell">
+
+      <div class="life-scroll">
+
+        <div class="life-path">
+
+          ${
+            steps.map(
+              (
+                step,
+                i
+              ) => {
+
+                const state =
+                  i < current
+                    ? 'done'
+                    : i === current
+                      ? 'current'
+                      : 'future';
+
+
+                const clickable =
+                  interactive &&
+                  opp &&
+                  step.stage &&
+                  i >= 4 &&
+                  i <= 9;
+
+
+                return `
+
+                  <div
+                    class="
+                      life-node
+                      ${state}
+                      phase-${step.phase}
+                      ${clickable?'clickable':''}
+                    "
+                    ${
+                      clickable
+                        ? `
+                          onclick="
+                            moveStage(
+                              '${opp.opportunityId}',
+                              '${step.stage}'
+                            )
+                          "
+                        `
+                        : ''
+                    }
+                  >
+
+                    <span class="life-dot">
+                      ${
+                        i < current
+                          ? '✓'
+                          : i + 1
+                      }
+                    </span>
+
+                    <b>
+                      ${esc(step.label)}
+                    </b>
+
+                  </div>
+
+                  ${
+                    i < steps.length - 1
+                      ? '<span class="life-arrow">›</span>'
+                      : ''
+                  }
+
+                `;
+
+              }
+            ).join('')
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+  `;
+}
 
 /* ================= 모달 ================= */
 function modal(title, bodyHtml, footHtml, wide){
@@ -3304,7 +3880,7 @@ function todoHtml(d){
 
   const s2 = d.followUps.map(f=>`
     <div class="al hot" onclick="${f.opportunityId?`openOpp('${f.opportunityId}')`:`openAccount('${f.accountId}')`}">
-      <span class="tag">${f.overdueDays>0?f.overdueDays+'일 지연':'오늘'}</span>
+      <span class="tag">${f.overdueDays>0?f.overdueDays+'일 지연':f.overdueDays===0?'오늘':'D-'+(-f.overdueDays)}</span>
       <span class="tx"><b>${esc(f.accountName||'-')}</b> ${esc(f.content)}</span></div>`);
 
   const s3 = d.endingSoon.map(c=>`
@@ -3317,7 +3893,7 @@ function todoHtml(d){
 
   return `<div class="tgrid">
     ${g('미대응 문의', s1, '대기 중인 문의 없음')}
-    ${g('기한 지난 Follow-up', s2, '지연된 건 없음')}
+    ${g('Follow-up · 예정/지연', s2, '예정된 Follow-up 없음')}
     ${g('운영 종료 임박', s3, '임박한 계약 없음')}
   </div>`;
 }
@@ -3358,7 +3934,7 @@ PAGE.lead = async ()=>{
 
   document.getElementById('body').innerHTML = `
   <div class="chips">
-    ${['전체','신규','진행','계약','실패'].map(g=>`<button class="chip ${((f.statusGroup||'전체')===g)?'on':''}"
+    ${['전체','신규','진행','전환','실패'].map(g=>`<button class="chip ${((f.statusGroup||'전체')===g)?'on':''}"
       onclick="filterLead('${g}')">${g}<em>${cnt[g]||0}</em></button>`).join('')}
 
     <select class="selw" id="fSource" onchange="filterLeadSel()">
@@ -3399,7 +3975,7 @@ PAGE.lead = async ()=>{
         <td>${esc(l.purpose||'-')}</td>
         <td>${l.expectedUserCount ? W(l.expectedUserCount)+'명' : '-'}</td>
         <td style="${l.ownerName?'':'color:var(--red);font-weight:800'}">${esc(l.ownerName||'미배정')}</td>
-        <td><span class="badge ${BG(l.status)}">${esc(l.status)}</span></td>
+        <td><span class="badge ${BG(l.uiStatus || l.status)}">${esc(l.uiStatus || l.status)}</span></td>
       </tr>`)
     )}
   </div>`;
@@ -3581,6 +4157,7 @@ async function openLead(leadId){
   modal(
     esc(l.accountName) + ' 도입문의',
     `
+    ${crmLifecycleHtml(d, false)}
     <div class="split2 mb">
       <div>
         <div class="ct" style="font-size:13px">
@@ -3612,8 +4189,8 @@ async function openLead(leadId){
         <div class="rowline">
           <span class="k">상태</span>
           <span class="v">
-            <span class="badge ${BG(l.status)}">
-              ${esc(l.status)}
+            <span class="badge ${BG(l.uiStatus || l.status)}">
+              ${esc(l.uiStatus || l.status)}
             </span>
 
             ${
@@ -3773,20 +4350,6 @@ async function openLead(leadId){
         : ''
     }
 
-    <div style="margin-top:18px" class="flow">
-      ${
-        stages.map(
-          (s,i)=>`
-          <b
-            class="${i<idx?'done':i===idx?'on':''}"
-            onclick="setLeadStatus('${l.leadId}','${s}')"
-          >
-            ${s}
-          </b>`
-        ).join('→')
-      }
-    </div>
-
     <div style="margin-top:18px">
       <div class="ct" style="font-size:14px">
         <span class="ico">◔</span>
@@ -3832,13 +4395,27 @@ async function openLead(leadId){
 
     ${
       l.opportunityId
-        ? ''
+
+        ? `
+          <button
+            class="btn"
+            onclick="
+              closeModal();
+              openOpp('${l.opportunityId}')
+            "
+          >
+            영업건 열기
+          </button>
+        `
+
         : `
           <button
             class="btn"
-            onclick="convertForm('${l.leadId}')"
+            onclick="
+              convertForm('${l.leadId}')
+            "
           >
-            영업건 생성 / 고객사 연결
+            영업 전환
           </button>
         `
     }
@@ -4048,7 +4625,7 @@ async function convertForm(leadId){
     );
 
   modal(
-    '고객사 연결 · 영업건 생성',
+    '영업 전환',
     `
     ${
       dup.length
@@ -4086,7 +4663,7 @@ async function convertForm(leadId){
 
             <span class="tx">
               <b>${esc(l.accountName)}</b>
-              를 새 고객사로 등록합니다.
+              을(를) 새 고객사로 등록합니다.
             </span>
           </div>
 
@@ -4170,8 +4747,8 @@ async function convertForm(leadId){
     >
       ${
         dup.length
-          ? '기존 고객사 연결'
-          : '생성'
+          ? '기존 고객사로 전환'
+          : '영업 전환'
       }
     </button>
     `
@@ -4194,7 +4771,7 @@ async function doConvert(leadId, mode){
 
   closeModal();
 
-  toast('영업건을 생성했습니다.');
+  toast('영업 전환을 완료했습니다.');
 
   openOpp(r.opportunityId);
 }
@@ -4421,6 +4998,65 @@ PAGE.opp = async ()=>{
 
   const cols = await api('getPipeline', {});
   document.querySelector('[data-pane="0"]').innerHTML = `
+    <div class="pipeline-guide">
+
+      <b>
+        고객 여정
+      </b>
+
+      <span>
+        도입 문의
+      </span>
+
+      <i>›</i>
+
+      <strong>
+        영업 전환
+      </strong>
+
+      <i>›</i>
+
+      <span>
+        초기영업
+      </span>
+
+      <i>›</i>
+
+      <span>
+        상담
+      </span>
+
+      <i>›</i>
+
+      <span>
+        제안/옵션
+      </span>
+
+      <i>›</i>
+
+      <span>
+        견적
+      </span>
+
+      <i>›</i>
+
+      <span>
+        계약협의
+      </span>
+
+      <i>›</i>
+
+      <span>
+        계약완료
+      </span>
+
+      <i>›</i>
+
+      <span>
+        운영
+      </span>
+
+  </div>
     <div class="chips">
       <button class="chip on" onclick="reloadPipeline('')">전체 담당</button>
       <button class="chip" onclick="reloadPipeline('${S.boot.user.userId}')">내 영업건</button>
@@ -4428,15 +5064,176 @@ PAGE.opp = async ()=>{
     </div>
     <div class="kb" id="kb">${pipelineHtml(cols)}</div>`;
 };
-const pipelineHtml = cols => cols.map(c=>`
-  <div class="kcol"><div class="kh"><b>${esc(c.stage)}</b><span>${c.count}</span></div>
-    <div class="ksum">${c.amount?MAN(c.amount):'—'}</div>
-    ${c.items.map(o=>`<div class="kcard" onclick="openOpp('${o.opportunityId}')">
-      <div class="co">${esc(o.accountName)}</div><div class="ti">${esc(o.name)}</div>
-      <div class="am">${MAN(o.expectedAmount)}</div>
-      <span class="pill">${esc(o.ownerName||'미배정')}</span></div>`).join('')
-      || '<div style="padding:14px 0;text-align:center;color:var(--ink3);font-size:11.5px;font-weight:600">—</div>'}
-  </div>`).join('');
+const pipelineHtml =
+  cols =>
+    cols.map(c => `
+
+      <div class="kcol">
+
+        <div class="kh">
+
+          <b>
+            ${esc(
+              oppStageUiLabel_(
+                c.stage
+              )
+            )}
+          </b>
+
+          <span>
+            ${c.count}
+          </span>
+
+        </div>
+
+
+        <div class="ksum">
+          ${
+            c.amount
+              ? MAN(c.amount)
+              : '—'
+          }
+        </div>
+
+
+        ${
+          c.items.length
+
+            ? c.items.map(o => `
+
+                <div
+                  class="kcard"
+                  onclick="
+                    openOpp(
+                      '${o.opportunityId}'
+                    )
+                  "
+                >
+
+                  <div class="co">
+                    ${esc(o.accountName)}
+                  </div>
+
+                  <div class="ti">
+                    ${esc(o.name)}
+                  </div>
+
+
+                  <div style="
+                    display:flex;
+                    justify-content:space-between;
+                    align-items:center
+                  ">
+
+                    <div class="am">
+                      ${MAN(o.expectedAmount)}
+                    </div>
+
+                    <span style="
+                      font-size:10px;
+                      font-weight:800;
+                      color:var(--ink3)
+                    ">
+                      ${o.probability}%
+                    </span>
+
+                  </div>
+
+
+                  <div class="kmeta">
+
+                    <span>
+                      계약예정
+                    </span>
+
+                    <b style="${
+                      o.expectedCloseDate
+                        ? ''
+                        : 'color:var(--red)'
+                    }">
+                      ${esc(
+                        o.expectedCloseDate ||
+                        '미입력'
+                      )}
+                    </b>
+
+                  </div>
+
+
+                  <div
+                    class="
+                      kaction
+                      ${o.actionState || 'none'}
+                    "
+                  >
+
+                    <span>
+
+                      ${
+                        o.actionState === 'overdue'
+                          ? '⚠ '
+                          : o.actionState === 'today'
+                            ? '● '
+                            : o.actionState === 'scheduled'
+                              ? '→ '
+                              : '○ '
+                      }
+
+                      ${o.actionTitle ? esc(o.actionTitle) + ' · ' : ''}${esc(
+                        o.actionLabel ||
+                        '다음 액션 없음'
+                      )}
+
+                    </span>
+
+
+                    <span>
+                      ${esc(
+                        o.nextActionDate ||
+                        ''
+                      )}
+                    </span>
+
+                  </div>
+
+
+                  <div class="kfoot">
+
+                    <span class="pill">
+                      ${esc(
+                        o.ownerName ||
+                        '미배정'
+                      )}
+                    </span>
+
+                    <span class="ksource">
+                      ${
+                        o.leadId
+                          ? '도입문의 연계'
+                          : '직접 등록'
+                      }
+                    </span>
+
+                  </div>
+
+                </div>
+
+              `).join('')
+
+            : `
+              <div style="
+                padding:14px 0;
+                text-align:center;
+                color:var(--ink3)
+              ">
+                —
+              </div>
+            `
+        }
+
+      </div>
+
+    `).join('');
 async function reloadPipeline(ownerId){
   document.querySelectorAll('[data-pane="0"] .chip').forEach(c=>c.classList.toggle('on', c.textContent.indexOf(ownerId?'내':'전체')>=0));
   const cols = await api('getPipeline', ownerId?{ownerId:ownerId}:{});
@@ -4485,6 +5282,7 @@ async function openOpp(opportunityId){
   const o = d.opportunity, stages = S.boot.codes.OPP_STAGE;
   const idx = stages.indexOf(o.stage);
   modal(esc(o.name), `
+    ${crmLifecycleHtml(d, true)}
     <div class="split31 mb">
       <div>
         <div class="rowline"><span class="k">영업건ID</span><span class="v">${esc(o.opportunityId)}</span></div>
@@ -4506,8 +5304,129 @@ async function openOpp(opportunityId){
       </div>
     </div>
 
-    <div class="flow mb">${stages.map((s,i)=>
-      `<b class="${i<idx?'done':i===idx?'on':''}" onclick="moveStage('${o.opportunityId}','${s}')">${s}</b>`).join('→')}</div>
+    ${
+  (()=>{
+
+    const a =
+      d.action || {};
+
+
+    const state =
+      a.actionState ||
+      'none';
+
+
+    return `
+
+      <div
+        class="
+          opp-next
+          next-${state}
+        "
+      >
+
+        <div class="opp-next-main">
+
+          <span class="opp-next-kicker">
+            NEXT ACTION
+          </span>
+
+          <b>
+            ${esc(
+              a.actionTitle ||
+              a.actionLabel ||
+              '다음 액션 없음'
+            )}
+          </b>
+
+          <span>
+
+            ${
+              a.nextActionDate
+                ? esc(a.actionLabel) + ' · 예정일 ' +
+                  esc(a.nextActionDate)
+                : '진행 중인 영업건에는 다음 액션을 남겨 주세요.'
+            }
+
+          </span>
+
+        </div>
+
+
+        <div>
+
+          <span
+            class="
+              next-badge
+              next-${state}
+            "
+          >
+
+            ${
+              state === 'overdue'
+                ? '지연'
+                : state === 'today'
+                  ? '오늘'
+                  : state === 'scheduled'
+                    ? '예정'
+                    : state === 'complete'
+                      ? '완료'
+                      : '미등록'
+            }
+
+          </span>
+
+
+          ${
+            a.lastActivityDate
+              ? `
+                <div style="
+                  margin-top:6px;
+                  font-size:10px;
+                  color:var(--ink3)
+                ">
+                  최근 활동
+                  ${esc(a.lastActivityDate)}
+                  ${
+                    a.lastActivityType
+                      ? ' · ' +
+                        esc(a.lastActivityType)
+                      : ''
+                  }
+                </div>
+              `
+              : ''
+          }
+
+        </div>
+
+
+        ${
+          state === 'complete'
+            ? ''
+            : `
+              <button
+                class="btn"
+                onclick="
+                  activityForm({
+                    opportunityId:'${o.opportunityId}',
+                    accountId:'${o.accountId}',
+                    contactId:'${o.contactId||''}',
+                    leadId:'${o.leadId||''}'
+                  })
+                "
+              >
+                + 활동 기록
+              </button>
+            `
+        }
+
+      </div>
+
+    `;
+
+  })()
+}
 
     <div class="split2">
       <div>

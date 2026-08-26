@@ -1,0 +1,429 @@
+<!--
+  WorkflowUI.html
+  ------------------------------------------------------------------
+  '오늘 할 일' 탭. Code.gs 의 doGet() 이 이 파일을 index.html 의
+  </body> 직전에 주입한다. 따라서 index.html 의 전역 스코프
+  (PAGE / TITLE / go / api / modal / closeModal / openOpp / openLead /
+   BG / esc / W / S) 를 그대로 사용한다.
+
+  서버는 이미 구현되어 있다. 여기서 호출하는 것:
+    getTodayWork()                        → 버킷 데이터
+    completeTask(taskId, {...})           → 완료 + 활동 기록 + 단계 자동전진
+    rescheduleTask(taskId, dueDate)       → 미루기
+    createTask({title,dueDate,...})       → 다음 할 일 생성
+
+  index.html 은 수정하지 않는다.
+-->
+
+<style>
+/* ---- '오늘 할 일' 전용. 기존 :root 변수를 그대로 사용해 톤을 맞춘다. ---- */
+.wf-sumbar{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:16px}
+.wf-sum{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;
+  border-radius:12px;padding:10px 15px;box-shadow:var(--sh);cursor:pointer;transition:.12s}
+.wf-sum:hover{border-color:var(--grey)}
+.wf-sum b{font-size:18px;font-weight:800;color:var(--ink)}
+.wf-sum span{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.wf-sum .dot{width:9px;height:9px;border-radius:50%}
+.wf-sum.overdue .dot{background:var(--red)} .wf-sum.overdue b{color:var(--red)}
+.wf-sum.today   .dot{background:var(--blue)}
+.wf-sum.noaction .dot{background:var(--amber)}
+.wf-sum.upcoming .dot{background:var(--grey)}
+.wf-sum.ending  .dot{background:var(--purple)}
+
+.wf-sec{margin-bottom:18px}
+.wf-sec-h{display:flex;align-items:center;gap:9px;margin:0 2px 10px;font-size:14px;font-weight:800;color:var(--ink)}
+.wf-sec-h .n{font-size:12px;font-weight:800;color:var(--ink3);background:var(--line2);border-radius:20px;padding:2px 9px}
+.wf-sec-h .bar{width:4px;height:15px;border-radius:3px}
+.wf-sec.overdue  .bar{background:var(--red)}
+.wf-sec.today    .bar{background:var(--blue)}
+.wf-sec.noaction .bar{background:var(--amber)}
+.wf-sec.upcoming .bar{background:var(--grey)}
+.wf-sec.ending   .bar{background:var(--purple)}
+
+.wf-item{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);
+  border-radius:12px;padding:13px 15px;box-shadow:var(--sh);margin-bottom:8px}
+.wf-item.hl-overdue{border-left:3px solid var(--red)}
+.wf-item.hl-today{border-left:3px solid var(--blue)}
+.wf-item.hl-noaction{border-left:3px solid var(--amber)}
+.wf-item.hl-upcoming{border-left:3px solid var(--grey)}
+.wf-item.hl-ending{border-left:3px solid var(--purple)}
+.wf-main{flex:1;min-width:0}
+.wf-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.wf-acct{font-size:13.5px;font-weight:800;color:var(--ink)}
+.wf-type{font-size:11.5px;font-weight:700;color:var(--ink3)}
+.wf-title{font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wf-note{font-size:12px;color:var(--ink2);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wf-side{text-align:right;min-width:82px;flex-shrink:0}
+.wf-lab{font-size:12px;font-weight:800}
+.wf-lab.st-overdue{color:var(--red)} .wf-lab.st-today{color:var(--blue)}
+.wf-lab.st-scheduled,.wf-lab.st-upcoming{color:var(--ink2)} .wf-lab.st-none{color:#b8760a}
+.wf-date{font-size:11px;color:var(--ink3);margin-top:2px}
+.wf-acts{display:flex;gap:6px;flex-shrink:0}
+.wf-acts .btn{padding:7px 12px;font-size:12px}
+.wf-empty{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:26px;
+  text-align:center;color:var(--ink3);font-size:13px}
+.wf-allclear{background:var(--green-s);border:1px solid #cdeede;border-radius:14px;
+  padding:30px;text-align:center}
+.wf-allclear .em{font-size:30px}
+.wf-allclear .t{font-size:15px;font-weight:800;color:#0b8f6b;margin-top:8px}
+.wf-allclear .s{font-size:12.5px;color:var(--ink2);margin-top:4px}
+.wf-fld{margin-bottom:12px}
+.wf-fld label{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+.wf-fld input,.wf-fld select,.wf-fld textarea{width:100%;box-sizing:border-box}
+.wf-fld textarea{min-height:62px;resize:vertical}
+.wf-two{display:flex;gap:10px}.wf-two>*{flex:1}
+.wf-divider{border-top:1px solid var(--line);margin:14px 0 12px;padding-top:12px;
+  font-size:12px;font-weight:800;color:var(--ink3)}
+.wf-snz{display:flex;flex-wrap:wrap;gap:8px}
+.wf-snz .btn{flex:1;min-width:90px}
+@media(max-width:720px){
+  .wf-item{flex-wrap:wrap}
+  .wf-side{min-width:0;text-align:left}
+  .wf-acts{width:100%}
+  .wf-acts .btn{flex:1}
+}
+</style>
+
+<script>
+(function(){
+  /* 중복 주입 / 재초기화 방지 */
+  if (typeof PAGE === 'undefined' || PAGE.today) return;
+
+  /* ---------- 유틸 ---------- */
+  function wfPad(n){ return String(n).padStart(2,'0'); }
+  function wfDateStr(d){ return d.getFullYear()+'-'+wfPad(d.getMonth()+1)+'-'+wfPad(d.getDate()); }
+  function wfPlusDays(n){ var d=new Date(); d.setDate(d.getDate()+n); return wfDateStr(d); }
+  function wfCodes(group, fallback){
+    try { return (S.boot && S.boot.codes && S.boot.codes[group]) || fallback || []; }
+    catch(e){ return fallback || []; }
+  }
+  function wfOpts(arr, sel){
+    return (arr||[]).map(function(v){
+      return '<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(v)+'</option>';
+    }).join('');
+  }
+  /* taskId → item 맵. 모달 액션에서 컨텍스트(opp/lead/account) 조회에 쓴다. */
+  var WF_ITEMS = {};
+
+  /* ---------- 라우팅 등록 ---------- */
+  TITLE.today = '오늘 할 일';
+
+  PAGE.today = async function(){
+    var w = await api('getTodayWork');
+    wfRender(w);
+    wfSetBadge(w.summary ? w.summary.urgent : 0);
+  };
+
+  /* ---------- 렌더 ---------- */
+  function wfRender(w){
+    w = w || {};
+    var sm = w.summary || {};
+    var overdue  = w.overdue  || [];
+    var today    = w.today    || [];
+    var noAction = w.noAction || [];
+    var upcoming = w.upcoming || [];
+    var ending   = w.endingSoon || [];
+
+    /* 액션 컨텍스트 맵 재구성 */
+    WF_ITEMS = {};
+    [].concat(overdue, today, upcoming).forEach(function(it){
+      if (it && it.taskId) WF_ITEMS[it.taskId] = it;
+    });
+
+    var urgent = (sm.overdue||0) + (sm.today||0) + (sm.noAction||0);
+
+    var html = '';
+
+    /* 요약 바 */
+    html += '<div class="wf-sumbar">'
+      + wfSumChip('overdue','기한 초과', sm.overdue||0, 'wf-sec-overdue')
+      + wfSumChip('today','오늘', sm.today||0, 'wf-sec-today')
+      + wfSumChip('noaction','다음 액션 없음', sm.noAction||0, 'wf-sec-noaction')
+      + wfSumChip('upcoming','예정(7일)', sm.upcoming||0, 'wf-sec-upcoming')
+      + wfSumChip('ending','운영/재계약', sm.endingSoon||0, 'wf-sec-ending')
+      + '</div>';
+
+    /* 처리할 게 없을 때 */
+    if (urgent === 0 && upcoming.length === 0 && ending.length === 0){
+      html += '<div class="wf-allclear"><div class="em">✓</div>'
+        + '<div class="t">오늘 처리할 일이 없습니다</div>'
+        + '<div class="s">기한이 지난 일, 오늘 할 일, 다음 액션이 비어 있는 영업건이 모두 정리된 상태입니다.</div></div>';
+      document.getElementById('body').innerHTML = html;
+      return;
+    }
+
+    html += wfSection('overdue',  '🔴 기한 초과',       overdue,  wfTaskRow);
+    html += wfSection('today',    '🔵 오늘',            today,    wfTaskRow);
+    html += wfSection('noaction', '⚠ 다음 액션 없음',   noAction, wfNoActionRow);
+    html += wfSection('upcoming', '📅 예정 · 7일 이내',  upcoming, wfTaskRow);
+    html += wfSection('ending',   '🔁 운영 종료 임박 · 재계약', ending, wfEndingRow);
+
+    document.getElementById('body').innerHTML = html;
+  }
+
+  function wfSumChip(cls, label, n, anchor){
+    return '<div class="wf-sum '+cls+'" onclick="wfScrollTo(\''+anchor+'\')">'
+      + '<span class="dot"></span><b>'+n+'</b><span>'+label+'</span></div>';
+  }
+
+  function wfSection(cls, title, items, rowFn){
+    if (!items || !items.length) return '';
+    var rows = items.map(rowFn).join('');
+    return '<div class="wf-sec '+cls+'" id="wf-sec-'+cls+'">'
+      + '<div class="wf-sec-h"><span class="bar"></span>'+title
+      + '<span class="n">'+items.length+'</span></div>'
+      + rows + '</div>';
+  }
+
+  /* Task 기반 행 (overdue / today / upcoming) */
+  function wfTaskRow(it){
+    var state = it.actionState || '';
+    return '<div class="wf-item hl-'+wfHl(state)+'">'
+      + '<div class="wf-main">'
+      +   '<div class="wf-top">'
+      +     '<span class="badge '+BG(it.stage)+'">'+esc(it.stage||'-')+'</span>'
+      +     '<span class="wf-acct">'+esc(it.accountName||'-')+'</span>'
+      +     (it.taskType?'<span class="wf-type">· '+esc(it.taskType)+'</span>':'')
+      +   '</div>'
+      +   '<div class="wf-title">'+esc(it.title||'')+'</div>'
+      +   (it.content?'<div class="wf-note">'+esc(it.content)+'</div>':'')
+      + '</div>'
+      + '<div class="wf-side">'
+      +   '<div class="wf-lab st-'+esc(state)+'">'+esc(it.actionLabel||'')+'</div>'
+      +   (it.nextActionDate?'<div class="wf-date">'+esc(it.nextActionDate)+'</div>':'')
+      + '</div>'
+      + '<div class="wf-acts">'
+      +   '<button class="btn" onclick="wfComplete(\''+esc(it.taskId)+'\')">완료</button>'
+      +   '<button class="btn ghost" onclick="wfSnooze(\''+esc(it.taskId)+'\')">미루기</button>'
+      +   '<button class="btn ghost" onclick="wfOpen(\''+esc(it.opportunityId||'')+'\',\''+esc(it.leadId||'')+'\')">열기</button>'
+      + '</div>'
+      + '</div>';
+  }
+
+  /* 다음 액션 없음 행 — Task 가 없으므로 '다음 할 일 추가' 를 제공 */
+  function wfNoActionRow(it){
+    var ctx = encodeURIComponent(JSON.stringify({
+      opportunityId: it.opportunityId || '',
+      leadId: it.leadId || '',
+      accountId: it.accountId || '',
+      accountName: it.accountName || ''
+    }));
+    return '<div class="wf-item hl-noaction">'
+      + '<div class="wf-main">'
+      +   '<div class="wf-top">'
+      +     '<span class="badge '+BG(it.stage)+'">'+esc(it.stage||'-')+'</span>'
+      +     '<span class="wf-acct">'+esc(it.accountName||'-')+'</span>'
+      +   '</div>'
+      +   '<div class="wf-title">'+esc(it.title||'진행 중인데 다음 할 일이 없습니다')+'</div>'
+      + '</div>'
+      + '<div class="wf-side"><div class="wf-lab st-none">'+esc(it.actionLabel||'액션 없음')+'</div></div>'
+      + '<div class="wf-acts">'
+      +   '<button class="btn" onclick="wfAddTask(\''+ctx+'\')">+ 다음 할 일</button>'
+      +   '<button class="btn ghost" onclick="wfOpen(\''+esc(it.opportunityId||'')+'\',\''+esc(it.leadId||'')+'\')">열기</button>'
+      + '</div>'
+      + '</div>';
+  }
+
+  /* 운영 종료 임박 (재계약) 행 */
+  function wfEndingRow(it){
+    var d = (it.daysToEnd != null) ? it.daysToEnd : it.overdueDays;
+    var dlabel = (d != null) ? ('종료 D-'+d) : '종료 임박';
+    return '<div class="wf-item hl-ending">'
+      + '<div class="wf-main">'
+      +   '<div class="wf-top"><span class="wf-acct">'+esc(it.accountName||'-')+'</span>'
+      +     (it.service?'<span class="wf-type">· '+esc(it.service)+'</span>':'')+'</div>'
+      +   '<div class="wf-title">'+esc(it.title || it.contractNumber || '운영 계약 종료 예정')+'</div>'
+      +   (it.endDate?'<div class="wf-note">종료일 '+esc(it.endDate)+'</div>':'')
+      + '</div>'
+      + '<div class="wf-side"><div class="wf-lab st-scheduled">'+esc(dlabel)+'</div></div>'
+      + '<div class="wf-acts">'
+      +   '<button class="btn ghost" onclick="wfOpen(\''+esc(it.opportunityId||'')+'\',\''+esc(it.leadId||'')+'\')">열기</button>'
+      + '</div>'
+      + '</div>';
+  }
+
+  function wfHl(state){
+    if (state==='overdue') return 'overdue';
+    if (state==='today')   return 'today';
+    if (state==='none')    return 'noaction';
+    return 'upcoming';
+  }
+
+  /* ---------- 액션: 완료 ---------- */
+  function wfComplete(taskId){
+    var it = WF_ITEMS[taskId] || {};
+    var body =
+        '<div class="wf-fld"><label>방금 한 일 · 활동 유형</label>'
+      +   '<select id="wfcType">'+wfOpts(wfCodes('ACTIVITY_TYPE',['전화','이메일','미팅','문자/메신저','기타']), it.taskType)+'</select></div>'
+      + '<div class="wf-fld"><label>결과</label>'
+      +   '<select id="wfcResult">'+wfOpts(wfCodes('ACTIVITY_RESULT',['연결','부재','상담','회신대기','기타']))+'</select></div>'
+      + '<div class="wf-fld"><label>내용</label>'
+      +   '<textarea id="wfcContent">'+esc((it.title||'')+' 완료')+'</textarea></div>'
+      + '<div class="wf-divider">다음 할 일 (선택)</div>'
+      + '<div class="wf-fld"><label>다음에 할 일</label>'
+      +   '<input id="wfcNextTitle" placeholder="예: 제안서 초안 전달"></div>'
+      + '<div class="wf-two">'
+      +   '<div class="wf-fld"><label>기한</label><input id="wfcNextDue" type="date" value="'+wfPlusDays(3)+'"></div>'
+      +   '<div class="wf-fld"><label>유형</label><select id="wfcNextType">'+wfOpts(wfCodes('TASK_TYPE',['전화','이메일','미팅','상담','제안/옵션','견적','계약협의','기타']))+'</select></div>'
+      + '</div>';
+    var foot =
+        '<button class="btn ghost" onclick="closeModal()">취소</button>'
+      + '<button class="btn" onclick="wfCompleteSubmit(\''+esc(taskId)+'\')">완료 저장</button>';
+    modal('할 일 완료 처리', body, foot);
+  }
+
+  async function wfCompleteSubmit(taskId){
+    var it = WF_ITEMS[taskId] || {};
+    var g = function(id){ var el=document.getElementById(id); return el?el.value.trim():''; };
+    try {
+      await api('completeTask', taskId, {
+        activityType: g('wfcType'),
+        result: g('wfcResult'),
+        content: g('wfcContent')
+      });
+
+      var nextTitle = g('wfcNextTitle'), nextDue = g('wfcNextDue');
+      if (nextTitle && nextDue){
+        var payload = {
+          title: nextTitle,
+          dueDate: nextDue,
+          taskType: g('wfcNextType'),
+          opportunityId: it.opportunityId || '',
+          leadId: it.leadId || '',
+          accountId: it.accountId || ''
+        };
+        /* createTask 는 accountId 또는 leadId 중 하나가 반드시 필요 */
+        if (!payload.accountId && !payload.leadId && !payload.opportunityId){
+          toast('다음 할 일은 연결 대상이 없어 저장하지 못했습니다. 완료만 처리했습니다.', true);
+        } else {
+          await api('createTask', payload);
+        }
+      }
+      closeModal();
+      toast('완료 처리되었습니다.');
+      go('today');
+    } catch(e){ /* api() 가 이미 toast 로 에러 표시함 */ }
+  }
+
+  /* ---------- 액션: 미루기 ---------- */
+  function wfSnooze(taskId){
+    var body =
+        '<p style="font-size:13px;color:var(--ink2);margin:0 0 14px">언제로 미룰까요?</p>'
+      + '<div class="wf-snz">'
+      +   '<button class="btn ghost" onclick="wfSnoozeDo(\''+esc(taskId)+'\',\''+wfPlusDays(1)+'\')">내일</button>'
+      +   '<button class="btn ghost" onclick="wfSnoozeDo(\''+esc(taskId)+'\',\''+wfPlusDays(3)+'\')">3일 뒤</button>'
+      +   '<button class="btn ghost" onclick="wfSnoozeDo(\''+esc(taskId)+'\',\''+wfPlusDays(7)+'\')">1주일 뒤</button>'
+      + '</div>'
+      + '<div class="wf-fld" style="margin-top:14px"><label>직접 지정</label>'
+      +   '<input id="wfSnzDate" type="date" value="'+wfPlusDays(1)+'"></div>';
+    var foot =
+        '<button class="btn ghost" onclick="closeModal()">취소</button>'
+      + '<button class="btn" onclick="wfSnoozeDo(\''+esc(taskId)+'\', document.getElementById(\'wfSnzDate\').value)">적용</button>';
+    modal('할 일 미루기', body, foot);
+  }
+
+  async function wfSnoozeDo(taskId, dueDate){
+    if (!dueDate){ toast('날짜를 선택해 주세요.', true); return; }
+    try {
+      await api('rescheduleTask', taskId, dueDate);
+      closeModal();
+      toast('기한을 옮겼습니다.');
+      go('today');
+    } catch(e){}
+  }
+
+  /* ---------- 액션: 다음 할 일 추가 (액션 없음 항목) ---------- */
+  function wfAddTask(ctxEnc){
+    var ctx = {};
+    try { ctx = JSON.parse(decodeURIComponent(ctxEnc)); } catch(e){}
+    var body =
+        '<p style="font-size:13px;color:var(--ink2);margin:0 0 14px">'+esc(ctx.accountName||'')+'</p>'
+      + '<div class="wf-fld"><label>할 일</label><input id="wfaTitle" placeholder="예: 초기 연락 · 요구사항 확인"></div>'
+      + '<div class="wf-two">'
+      +   '<div class="wf-fld"><label>기한</label><input id="wfaDue" type="date" value="'+wfPlusDays(1)+'"></div>'
+      +   '<div class="wf-fld"><label>유형</label><select id="wfaType">'+wfOpts(wfCodes('TASK_TYPE',['전화','이메일','미팅','상담','제안/옵션','견적','계약협의','기타']))+'</select></div>'
+      + '</div>';
+    var foot =
+        '<button class="btn ghost" onclick="closeModal()">취소</button>'
+      + '<button class="btn" onclick="wfAddTaskSubmit(\''+esc(ctxEnc)+'\')">추가</button>';
+    modal('다음 할 일 추가', body, foot);
+  }
+
+  async function wfAddTaskSubmit(ctxEnc){
+    var ctx = {};
+    try { ctx = JSON.parse(decodeURIComponent(ctxEnc)); } catch(e){}
+    var g = function(id){ var el=document.getElementById(id); return el?el.value.trim():''; };
+    var title = g('wfaTitle'), due = g('wfaDue');
+    if (!title){ toast('할 일을 입력해 주세요.', true); return; }
+    if (!due){ toast('기한을 선택해 주세요.', true); return; }
+    try {
+      await api('createTask', {
+        title: title,
+        dueDate: due,
+        taskType: g('wfaType'),
+        opportunityId: ctx.opportunityId || '',
+        leadId: ctx.leadId || '',
+        accountId: ctx.accountId || ''
+      });
+      closeModal();
+      toast('할 일을 추가했습니다.');
+      go('today');
+    } catch(e){}
+  }
+
+  /* ---------- 액션: 열기 ---------- */
+  function wfOpen(opportunityId, leadId){
+    if (opportunityId && typeof openOpp === 'function'){ openOpp(opportunityId); return; }
+    if (leadId && typeof openLead === 'function'){ openLead(leadId); return; }
+    if (opportunityId){ go('opp'); return; }
+    if (leadId){ go('lead'); return; }
+    toast('연결된 상세가 없습니다.', true);
+  }
+
+  /* ---------- 요약 칩 → 섹션 스크롤 ---------- */
+  function wfScrollTo(anchor){
+    var el = document.getElementById(anchor.replace('wf-sec-','wf-sec-'));
+    if (!el) el = document.getElementById(anchor);
+    if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  /* ---------- 사이드바 카운트 배지 ---------- */
+  function wfSetBadge(urgent){
+    var el = document.getElementById('todayCnt');
+    if (!el) return;
+    if (urgent > 0){ el.textContent = urgent; el.classList.remove('hide'); }
+    else { el.classList.add('hide'); }
+  }
+
+  /* ---------- 사이드바 탭 주입 ---------- */
+  function wfInjectNav(){
+    if (document.querySelector('.nav[data-p="today"]')) return;
+    var dash = document.querySelector('.side .nav[data-p="dash"]');
+    if (!dash) return;
+    var b = document.createElement('button');
+    b.className = 'nav';
+    b.setAttribute('data-p','today');
+    b.innerHTML = '<i>◎</i>오늘 할 일<span class="cnt hide" id="todayCnt">0</span>';
+    b.onclick = function(){ go('today'); };
+    dash.insertAdjacentElement('afterend', b);
+  }
+
+  /* index.html 의 부트 스크립트가 .nav onclick 바인딩을 먼저 끝낸 뒤
+     이 스크립트가 실행되므로, 주입 버튼은 여기서 직접 onclick 을 건다. */
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', wfInjectNav);
+  } else {
+    wfInjectNav();
+  }
+
+  /* 인라인 onclick 에서 참조할 수 있도록 전역 노출 */
+  window.wfComplete = wfComplete;
+  window.wfCompleteSubmit = wfCompleteSubmit;
+  window.wfSnooze = wfSnooze;
+  window.wfSnoozeDo = wfSnoozeDo;
+  window.wfAddTask = wfAddTask;
+  window.wfAddTaskSubmit = wfAddTaskSubmit;
+  window.wfOpen = wfOpen;
+  window.wfScrollTo = wfScrollTo;
+})();
+</script>
