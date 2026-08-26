@@ -5095,7 +5095,7 @@ function renderPipeHealth(h){
   }).join('<span class="phz-arrow">›</span>');
   el.innerHTML = `
     <div class="phz-head">
-      <b>계약 전 파이프라인 · 어디서 멈췄나</b>
+      <b>계약 전 파이프라인</b>
       <span class="phz-sum">진행 ${h.totals.count}건 · 가중예상 ${W(h.totals.weightedAmount)}원${
         h.totals.stuck>0 ? ` · <span class="phz-stuck">정체 ${h.totals.stuck}건</span>` : ' · 정체 0건'
       }</span>
