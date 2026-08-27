@@ -10,15 +10,49 @@
 
 function doGet(e) {
 
-  const t =
+  /*
+   * 기존 index.html은 그대로 유지하고,
+   * WorkflowUI.html을 </body> 직전에 주입한다.
+   *
+   * 이렇게 하면 메인 UI 파일 전체를 다시 복사하지 않아도
+   * 1~5단계 개선 기능만 독립적으로 관리할 수 있다.
+   */
+  const baseHtml =
     HtmlService
       .createTemplateFromFile(
         'index'
-      );
+      )
+      .evaluate()
+      .getContent();
 
 
-  return t
-    .evaluate()
+  const workflowHtml =
+    HtmlService
+      .createHtmlOutputFromFile(
+        'WorkflowUI'
+      )
+      .getContent();
+
+
+  const html =
+    baseHtml.indexOf(
+      '</body>'
+    ) >= 0
+
+      ? baseHtml.replace(
+          '</body>',
+          workflowHtml +
+          '\n</body>'
+        )
+
+      : baseHtml +
+        workflowHtml;
+
+
+  return HtmlService
+    .createHtmlOutput(
+      html
+    )
     .setTitle(
       CFG.APP_NAME
     )
@@ -447,7 +481,8 @@ function doPost(e) {
       .createTextOutput(
         JSON.stringify({
 
-          ok: true,
+          ok:
+            true,
 
           leadId:
             lead.leadId
@@ -468,7 +503,8 @@ function doPost(e) {
       .createTextOutput(
         JSON.stringify({
 
-          ok: false,
+          ok:
+            false,
 
           error:
             error.message

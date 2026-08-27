@@ -225,6 +225,27 @@ const SCHEMA = {
   },
 
 
+  TASKS: {
+    prefix: 'TSK',
+    cols: [
+      'taskId',
+      'accountId',
+      'contactId',
+      'opportunityId',
+      'leadId',
+      'title',
+      'taskType',
+      'dueDate',
+      'ownerId',
+      'status',
+      'completedAt',
+      'note',
+      'createdAt',
+      'updatedAt'
+    ]
+  },
+
+
   PRODUCTS: {
     prefix: 'PRD',
     cols: [
@@ -371,6 +392,23 @@ const CODES = {
     '상담',
     '회신대기',
     '기타'
+  ],
+
+
+  TASK_TYPE: [
+    '전화',
+    '이메일',
+    '미팅',
+    '상담',
+    '제안/옵션',
+    '견적',
+    '계약협의',
+    '기타'
+  ],
+
+  TASK_STATUS: [
+    '대기',
+    '완료'
   ],
 
   ROLE: [

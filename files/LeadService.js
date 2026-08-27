@@ -46,10 +46,17 @@ function listLeads(filter) {
   }
 
   if (filter.statusGroup) {
-    rows = rows.filter(
-      r => leadGroup_(r.status) === filter.statusGroup
-    );
-  }
+
+  rows = rows.filter(
+    r =>
+      leadGroup_(
+        r.status,
+        r.opportunityId
+      ) ===
+      filter.statusGroup
+  );
+
+}
 
   if (filter.source) {
     rows = rows.filter(
@@ -96,65 +103,114 @@ function listLeads(filter) {
   }
 
 
-  return plain_(rows).map((r, i) => {
+  return rows.map(row => {
+
+    const r =
+      plain_(row);
+
 
     r.ownerName =
-      nameOf(rows[i].ownerId);
+      nameOf(
+        row.ownerId
+      );
+
 
     r.inquiryDate =
-      ymdhm_(rows[i].inquiryDate);
+      ymdhm_(
+        row.inquiryDate
+      );
+
+
+    r.uiGroup =
+      leadGroup_(
+        row.status,
+        row.opportunityId
+      );
+
+
+    r.uiStatus =
+      row.status === '실패'
+        ? '실패'
+        : row.opportunityId
+          ? '영업전환'
+          : row.status === '신규'
+            ? '신규'
+            : '진행';
+
 
     return r;
+
   });
 }
 
 
 
 /* ============================================================
- * 상태 그룹
+ * 도입문의 UI 상태 그룹
+ *
+ * DB의 기존 LEAD_STATUS는 유지.
+ * 화면에서는 신규 → 진행 → 전환 → 실패로 단순화한다.
  * ============================================================ */
 
-function leadGroup_(status) {
+function leadGroup_(
+  status,
+  opportunityId
+) {
 
-  if (status === '신규') {
-    return '신규';
-  }
-
-  if (status === '실패') {
+  if (
+    status === '실패'
+  ) {
     return '실패';
   }
 
-  if (status === '계약완료') {
-    return '계약';
+
+  if (
+    opportunityId
+  ) {
+    return '전환';
   }
+
+
+  if (
+    status === '신규'
+  ) {
+    return '신규';
+  }
+
 
   return '진행';
 }
 
 
-
-/* ============================================================
- * 상태별 건수
- * ============================================================ */
-
 function leadCounts() {
 
-  const rows = readAll_('LEADS');
+  const rows =
+    readAll_(
+      'LEADS'
+    );
+
 
   const c = {
     전체: rows.length,
     신규: 0,
     진행: 0,
-    계약: 0,
+    전환: 0,
     실패: 0
   };
 
 
   rows.forEach(r => {
 
-    const g = leadGroup_(r.status);
+    const g =
+      leadGroup_(
+        r.status,
+        r.opportunityId
+      );
 
-    if (c[g] !== undefined) {
+
+    if (
+      c[g] !== undefined
+    ) {
       c[g]++;
     }
 
@@ -170,10 +226,172 @@ function leadCounts() {
  * 상세
  * ============================================================ */
 
-function getLead(leadId) {
+function isSystemLeadActivity_(
+  activity
+) {
+
+  const content =
+    String(
+      (activity || {}).content || ''
+    );
+
+
+  return (
+    content.indexOf('영업단계 변경:') === 0 ||
+    content.indexOf('영업 전환 완료') === 0
+  );
+}
+
+
+function leadLifecycleMeta_(
+  lead,
+  activities
+) {
+
+  const humanActs =
+    (activities || [])
+      .filter(
+        a =>
+          !isSystemLeadActivity_(a)
+      )
+      .sort(
+        (a, b) =>
+          new Date(b.activityDate) -
+          new Date(a.activityDate)
+      );
+
+
+  const latest =
+    humanActs[0] ||
+    null;
+
+
+  const first =
+    humanActs.length
+      ? humanActs[
+          humanActs.length - 1
+        ]
+      : null;
+
+
+  let nextActionDate = '';
+  let nextActionState = 'none';
+  let nextActionLabel = '다음 액션 없음';
+
+
+  if (
+    latest &&
+    latest.nextActionDate
+  ) {
+
+    const due =
+      new Date(
+        latest.nextActionDate
+      );
+
+
+    const delta =
+      daysBetween_(
+        today_(),
+        due
+      );
+
+
+    nextActionDate =
+      ymd_(due);
+
+
+    if (
+      delta < 0
+    ) {
+
+      nextActionState =
+        'overdue';
+
+      nextActionLabel =
+        Math.abs(delta) +
+        '일 지연';
+
+    } else if (
+      delta === 0
+    ) {
+
+      nextActionState =
+        'today';
+
+      nextActionLabel =
+        '오늘 액션';
+
+    } else {
+
+      nextActionState =
+        'scheduled';
+
+      nextActionLabel =
+        delta === 1
+          ? '내일'
+          : 'D-' + delta;
+
+    }
+
+  }
+
+
+  return {
+
+    assigned:
+      !!lead.ownerId,
+
+    contacted:
+      humanActs.length > 0,
+
+    converted:
+      !!lead.opportunityId,
+
+    firstContactDate:
+      first &&
+      first.activityDate
+        ? ymd_(first.activityDate)
+        : '',
+
+    latestActivityDate:
+      latest &&
+      latest.activityDate
+        ? ymd_(latest.activityDate)
+        : '',
+
+    latestActivityType:
+      latest
+        ? latest.activityType || ''
+        : '',
+
+    latestActivityContent:
+      latest
+        ? latest.content || ''
+        : '',
+
+    nextActionDate:
+      nextActionDate,
+
+    nextActionState:
+      nextActionState,
+
+    nextActionLabel:
+      nextActionLabel
+
+  };
+}
+
+
+function getLead(
+  leadId
+) {
 
   const lead =
-    findById_('LEADS', leadId);
+    findById_(
+      'LEADS',
+      leadId
+    );
 
 
   if (!lead) {
@@ -183,15 +401,44 @@ function getLead(leadId) {
   }
 
 
-  const acts = readAll_('ACTIVITIES')
-    .filter(
-      a => a.leadId === leadId
+  const acts =
+    readAll_(
+      'ACTIVITIES'
     )
-    .sort(
-      (a, b) =>
-        new Date(b.activityDate) -
-        new Date(a.activityDate)
-    );
+      .filter(
+        a =>
+          a.leadId === leadId
+      )
+      .sort(
+        (a, b) =>
+          new Date(b.activityDate) -
+          new Date(a.activityDate)
+      );
+
+
+  const opportunity =
+    lead.opportunityId
+      ? findById_(
+          'OPPORTUNITIES',
+          lead.opportunityId
+        )
+      : null;
+
+
+  const contract =
+    opportunity
+      ? (
+          readAll_(
+            'CONTRACTS'
+          )
+            .filter(
+              c =>
+                c.opportunityId ===
+                opportunity.opportunityId
+            )[0] ||
+          null
+        )
+      : null;
 
 
   return {
@@ -210,14 +457,20 @@ function getLead(leadId) {
         : null,
 
     opportunity:
-      lead.opportunityId
-        ? plain_(
-            findById_(
-              'OPPORTUNITIES',
-              lead.opportunityId
-            )
-          )
+      opportunity
+        ? plain_(opportunity)
         : null,
+
+    contract:
+      contract
+        ? plain_(contract)
+        : null,
+
+    lifecycle:
+      leadLifecycleMeta_(
+        lead,
+        acts
+      ),
 
     activities:
       plain_(acts)
@@ -907,6 +1160,133 @@ function convertLead(
 
     }
   );
+
+  /*
+ * 전환 이전의 Lead 활동을
+ * 고객사 / Opportunity Timeline에도 연결한다.
+ */
+const leadActivities =
+  readAll_(
+    'ACTIVITIES'
+  )
+    .filter(
+      a =>
+        a.leadId === leadId
+    );
+
+
+leadActivities.forEach(a => {
+
+  const patch = {};
+
+
+  if (!a.accountId) {
+    patch.accountId =
+      accountId;
+  }
+
+
+  if (!a.contactId) {
+    patch.contactId =
+      contactId;
+  }
+
+
+  if (!a.opportunityId) {
+    patch.opportunityId =
+      opportunityId;
+  }
+
+
+  if (
+    Object.keys(patch).length
+  ) {
+
+    update_(
+      'ACTIVITIES',
+      a.activityId,
+      patch
+    );
+
+  }
+
+});
+
+
+/*
+ * 고객사의 최근 접점도
+ * 전환 전 활동 기준으로 이어준다.
+ */
+if (
+  leadActivities.length
+) {
+
+  const latestContact =
+    leadActivities
+      .slice()
+      .sort(
+        (a, b) =>
+          new Date(b.activityDate) -
+          new Date(a.activityDate)
+      )[0];
+
+
+  if (
+    latestContact &&
+    latestContact.activityDate
+  ) {
+
+    update_(
+      'ACCOUNTS',
+      accountId,
+      {
+        lastContactDate:
+          latestContact.activityDate
+      }
+    );
+
+  }
+
+}
+
+
+/*
+ * Lead → Opportunity 전환 자체도
+ * Timeline 이벤트로 기록
+ */
+insert_(
+  'ACTIVITIES',
+  {
+
+    accountId:
+      accountId,
+
+    contactId:
+      contactId,
+
+    opportunityId:
+      opportunityId,
+
+    leadId:
+      leadId,
+
+    activityDate:
+      new Date(),
+
+    activityType:
+      '기타',
+
+    result:
+      '기타',
+
+    content:
+      '영업 전환 완료: 도입문의 → 고객사/담당자/영업건 연결',
+
+    ownerId:
+      owner
+
+  }
+);
 
 
   return {
