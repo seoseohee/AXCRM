@@ -160,6 +160,18 @@ function createActivity(data) {
     });
   }
 
+  // 이 활동이 예정돼 있던 '다음 할 일'을 완료 처리한다.
+  // (오늘 할 일 탭에서 또 완료를 눌러 활동이 이중 기록되는 것을 방지)
+  if (data.completeTaskId) {
+    const doneTask = findById_('TASKS', data.completeTaskId);
+    if (doneTask && doneTask.status !== '완료') {
+      update_('TASKS', data.completeTaskId, {
+        status: '완료',
+        completedAt: act.activityDate || new Date()
+      });
+    }
+  }
+
   // 신규 문의에 첫 활동을 남기면 초기연락으로 올린다.
   if (data.leadId) {
     const lead = findById_('LEADS', data.leadId);
@@ -946,7 +958,7 @@ function legacyNextActionsForOwner_(ownerId, activities) {
   const latestByEntity = {};
 
   (activities || []).forEach(a => {
-    if (a.ownerId !== ownerId) return;
+    if (ownerId && a.ownerId !== ownerId) return;
 
     const key =
       a.opportunityId ||
@@ -980,15 +992,25 @@ function getTodayWorkForOwner_(ownerId) {
     horizon.getDate() + 7
   );
 
+  const users = readAll_('USERS');
   const accounts = readAll_('ACCOUNTS');
   const leads = readAll_('LEADS');
   const opps = readAll_('OPPORTUNITIES');
   const activities = readAll_('ACTIVITIES');
   const tasks = readAll_('TASKS');
 
+  const userById = {};
   const accountById = {};
   const leadById = {};
   const oppById = {};
+
+  users.forEach(u=>{
+    userById[u.userId] = u;
+  });
+
+  const ownerNameOf = id =>
+    (userById[id] || {}).name ||
+    (id ? '알 수 없음' : '미배정');
 
   accounts.forEach(a=>{
     accountById[a.accountId] = a;
@@ -1055,6 +1077,8 @@ function getTodayWorkForOwner_(ownerId) {
     return {
       source:'task',
       taskId:task.taskId,
+      ownerId:task.ownerId || '',
+      ownerName:ownerNameOf(task.ownerId),
       kind:linkedOpp
         ? 'opportunity'
         : 'lead',
@@ -1107,7 +1131,10 @@ function getTodayWorkForOwner_(ownerId) {
   const openTasks = tasks
     .filter(t=>
       t.status === '대기' &&
-      t.ownerId === ownerId
+      (
+        !ownerId ||
+        t.ownerId === ownerId
+      )
     )
     .sort((a,b)=>
       String(
@@ -1225,6 +1252,8 @@ function getTodayWorkForOwner_(ownerId) {
         source:'legacy',
         taskId:'',
         activityId:a.activityId,
+        ownerId:a.ownerId || '',
+        ownerName:ownerNameOf(a.ownerId),
         kind:linkedOpp
           ? 'opportunity'
           : 'lead',
@@ -1307,7 +1336,10 @@ function getTodayWorkForOwner_(ownerId) {
   // 진행 중 영업건인데 열린 Task/Legacy Follow-up이 없으면 경고.
   opps
     .filter(o=>
-      o.ownerId === ownerId &&
+      (
+        !ownerId ||
+        o.ownerId === ownerId
+      ) &&
       o.result !== false &&
       WON_STAGES.indexOf(
         o.stage
@@ -1378,6 +1410,8 @@ function getTodayWorkForOwner_(ownerId) {
       buckets.noAction.push({
         source:'none',
         taskId:'',
+        ownerId:o.ownerId || '',
+        ownerName:ownerNameOf(o.ownerId),
         kind:'opportunity',
         opportunityId:o.opportunityId,
         leadId:o.leadId || '',
@@ -1411,7 +1445,10 @@ function getTodayWorkForOwner_(ownerId) {
   // 아직 Opportunity 전환 전인 담당 Lead.
   leads
     .filter(l=>
-      l.ownerId === ownerId &&
+      (
+        !ownerId ||
+        l.ownerId === ownerId
+      ) &&
       !l.opportunityId &&
       l.status !== '실패' &&
       l.status !== '계약완료'
@@ -1459,6 +1496,8 @@ function getTodayWorkForOwner_(ownerId) {
       buckets.noAction.push({
         source:'none',
         taskId:'',
+        ownerId:l.ownerId || '',
+        ownerName:ownerNameOf(l.ownerId),
         kind:'lead',
         opportunityId:'',
         leadId:l.leadId,
@@ -1497,10 +1536,27 @@ function getTodayWorkForOwner_(ownerId) {
 
         return (
           opp &&
-          opp.ownerId === ownerId &&
+          (
+            !ownerId ||
+            opp.ownerId === ownerId
+          ) &&
           c.daysToEnd !== null &&
           c.daysToEnd >= 0 &&
           c.daysToEnd <= 90
+        );
+      })
+      .map(c=>{
+        const opp =
+          oppById[c.opportunityId] ||
+          {};
+
+        return Object.assign(
+          {},
+          c,
+          {
+            ownerId:opp.ownerId || '',
+            ownerName:ownerNameOf(opp.ownerId)
+          }
         );
       })
       .sort(
@@ -1573,19 +1629,44 @@ function getTodayWorkForOwner_(ownerId) {
 }
 
 
-function getTodayWork() {
+function getTodayWork(scope) {
   const me =
     currentUser_();
 
+  const canViewAll =
+    me.role === '관리자';
+
+  const requestedScope =
+    scope === 'all'
+      ? 'all'
+      : 'me';
+
+  // 전사 조회는 관리자에게만 허용한다.
+  // 일반 영업 사용자가 all을 넘겨도 본인 데이터로 안전하게 축소한다.
+  const appliedScope =
+    requestedScope === 'all' &&
+    canViewAll
+      ? 'all'
+      : 'me';
+
   const work =
     getTodayWorkForOwner_(
-      me.userId
+      appliedScope === 'all'
+        ? ''
+        : me.userId
     );
 
   work.user = {
     userId:me.userId,
-    name:me.name
+    name:me.name,
+    role:me.role
   };
+
+  work.scope =
+    appliedScope;
+
+  work.canViewAll =
+    canViewAll;
 
   return work;
 }
@@ -1601,7 +1682,7 @@ function getDashboardPageData() {
       getDashboard('all'),
 
     myWork:
-      getTodayWork()
+      getTodayWork('me')
   };
 }
 

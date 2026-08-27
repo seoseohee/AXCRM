@@ -143,20 +143,47 @@ td.r{text-align:right;font-weight:800}
 
 .kb{display:grid;grid-template-columns:repeat(7,minmax(168px,1fr));gap:11px;overflow-x:auto;padding-bottom:6px}
 .kcol{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;box-shadow:var(--sh);min-width:168px}
-.phz-wrap{margin:0 0 14px}
-.phz-head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px;flex-wrap:wrap}
-.phz-head b{font-size:14px;font-weight:800;color:var(--ink)}
-.phz-sum{font-size:12.5px;font-weight:700;color:var(--ink2)}
-.phz-row{display:flex;align-items:stretch;overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 8px;box-shadow:var(--sh)}
-.phz-cell{min-width:100px;padding:4px 8px;text-align:center;flex:1}
-.phz-cell.hot{background:#fff6f3;border-radius:10px}
-.phz-stage{font-size:11px;font-weight:700;color:var(--ink3);white-space:nowrap}
-.phz-cnt{font-size:19px;font-weight:800;color:var(--ink);margin-top:2px}
-.phz-cnt em{font-size:11px;font-weight:600;color:var(--ink3);font-style:normal;margin-left:2px}
-.phz-amt{font-size:11px;color:var(--ink2);margin-top:1px;white-space:nowrap}
-.phz-stuck{display:inline-block;margin-top:3px;font-size:10.5px;font-weight:800;color:#c0392b}
-.phz-ok{display:inline-block;margin-top:3px;font-size:10.5px;color:var(--line2,#cbd2e0)}
-.phz-arrow{align-self:center;color:var(--line2,#cbd2e0);font-size:13px;flex:0 0 auto;padding:0 1px}
+.phz-wrap{margin:0 0 16px}
+.phz-panel{background:#fff;border:1px solid #dfe4ec;border-radius:14px;box-shadow:var(--sh);padding:16px 18px}
+.phz-top{display:flex;align-items:flex-start;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.phz-titlebox{min-width:190px}
+.phz-kicker{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:850;color:var(--blue);background:var(--blue-s);border-radius:20px;padding:4px 8px;margin-bottom:5px}
+.phz-title{font-size:15px;font-weight:850;color:var(--ink);letter-spacing:-.2px}
+.phz-note{font-size:10.5px;color:var(--ink3);font-weight:650;margin-top:4px}
+.phz-metrics{display:flex;align-items:stretch;gap:7px;flex:1;flex-wrap:wrap}
+.phz-metric{min-width:112px;padding:8px 11px;border:1px solid var(--line2);border-radius:10px;background:#fafbfc}
+.phz-metric span{display:block;font-size:9.5px;font-weight:750;color:var(--ink3);margin-bottom:2px}
+.phz-metric b{font-size:14px;font-weight:850;color:var(--ink)}
+.phz-metric.alert b{color:var(--red)}
+.phz-focus{margin-left:auto;min-width:205px;max-width:300px;padding:9px 12px;border:1px solid #fed7aa;background:#fff8ed;border-radius:10px}
+.phz-focus.good{border-color:#cdeede;background:var(--green-s)}
+.phz-focus span{display:block;font-size:9.5px;font-weight:800;color:#a16207;margin-bottom:2px}
+.phz-focus.good span{color:#0b8f6b}
+.phz-focus b{font-size:12.5px;font-weight:850;color:var(--ink)}
+.phz-focus small{display:block;margin-top:3px;font-size:10px;color:var(--ink2);line-height:1.35}
+.phz-row{display:grid;grid-template-columns:repeat(6,minmax(142px,1fr));gap:8px;overflow-x:auto}
+.phz-cell{position:relative;min-width:142px;padding:11px 12px 10px;border:1px solid var(--line);border-radius:11px;background:#fff;cursor:pointer;transition:.15s}
+.phz-cell:hover{border-color:#b8c7ef;box-shadow:0 4px 14px rgba(47,107,255,.07)}
+.phz-cell.hot{background:#fffdfa}
+.phz-cell.bottleneck{border-color:#f6b8a8;background:#fff6f3;box-shadow:inset 0 0 0 1px #fde4dc}
+.phz-stage-row{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.phz-stage{font-size:11px;font-weight:800;color:var(--ink2);white-space:nowrap}
+.phz-flag{font-size:9px;font-weight:850;color:var(--red);background:var(--red-s);padding:2px 6px;border-radius:20px;white-space:nowrap}
+.phz-main{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:6px}
+.phz-cnt{font-size:21px;font-weight:850;color:var(--ink)}
+.phz-cnt em{font-size:10.5px;font-weight:650;color:var(--ink3);font-style:normal;margin-left:2px}
+.phz-amt{font-size:10.5px;color:var(--ink2);font-weight:700;white-space:nowrap;text-align:right}
+.phz-risk{height:5px;border-radius:20px;background:#eef0f4;overflow:hidden;margin-top:8px}
+.phz-risk i{display:block;height:100%;border-radius:20px;background:var(--green);min-width:0}
+.phz-risk.warn i{background:var(--amber)}
+.phz-risk.danger i{background:var(--red)}
+.phz-foot{display:flex;align-items:center;justify-content:space-between;margin-top:5px;font-size:9.5px;font-weight:700;color:var(--ink3)}
+.phz-foot .risk{color:var(--red)}
+.phz-foot .ok{color:#0b8f6b}
+.phz-stage-arrow{position:absolute;right:-8px;top:50%;transform:translateY(-50%);z-index:2;width:14px;height:14px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:#b6bbc7;font-size:10px}
+.kcol.focus-flash{animation:pipeFocusFlash 1.15s ease}
+@keyframes pipeFocusFlash{0%,100%{box-shadow:var(--sh)}35%{box-shadow:0 0 0 3px rgba(47,107,255,.18),0 8px 24px rgba(47,107,255,.12);border-color:var(--blue)}}
+@media(max-width:980px){.phz-focus{margin-left:0;max-width:none}.phz-row{grid-template-columns:repeat(6,minmax(132px,1fr))}}
 .kh{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
 .kh b{font-size:12.5px}
 .kh span{font-size:11px;font-weight:800;background:var(--line2);color:var(--ink2);border-radius:20px;padding:2px 8px}
@@ -646,6 +673,7 @@ td.r{text-align:right;font-weight:800}
 }
 
 
+
 /* ================= Line Chart ================= */
 
 .f-chart{
@@ -875,10 +903,10 @@ td.r{text-align:right;font-weight:800}
 }
 
 .z-legend-goal{
-  width:13px;
-  height:2px;
+  width:9px;
+  height:9px;
   display:inline-block;
-  background:#222
+  background:#7b5cf0
 }
 
 .z-legend-actual{
@@ -1551,9 +1579,26 @@ td.r{text-align:right;font-weight:800}
 /* ================= 공통 ================= */
 const S = { boot:null, page:'dash', cache:{} };
 
+const EXTERNAL_QUOTE_APP_URL =
+  'https://script.google.com/a/macros/goorm.io/s/AKfycbwFQOP2q4b4l4XDjjL32hb3-DlG-Q497r83fD1sKty30JreyJol5_IBsYsS4k_3hjXv/exec';
+
 function api(fn, ...args){
   return new Promise((ok, ng)=>{
     google.script.run.withSuccessHandler(ok).withFailureHandler(e=>{toast(e.message,true);ng(e);})[fn](...args);
+  });
+}
+
+/*
+ * 외부 견적서 연동 전용 호출.
+ * 권한/로그 접근 오류를 공통 빨간 Toast로 올리지 않고
+ * 외부 견적 UI에서 상태를 설명한다.
+ */
+function apiSilent(fn, ...args){
+  return new Promise((ok, ng)=>{
+    google.script.run
+      .withSuccessHandler(ok)
+      .withFailureHandler(e=>ng(e))
+      [fn](...args);
   });
 }
 function toast(msg, err){
@@ -2524,180 +2569,90 @@ function fPipelineDonut(
 
 
 /**
- * Zendesk-style Forecast Chart
+ * 실제 vs 가중전망 vs 목표 비교 차트
  *
- * Actual Revenue
- * +
- * Pending Forecast
- * +
- * Goal Line
+ * 비즈니스 계산은 서버 getDashboard().finance 값을 그대로 사용한다.
+ * 여기서는 세 값을 같은 축에 그리기 위한 시각적 스케일만 계산한다.
  */
-function fZendeskForecastChart(
+function fSalesCompareChart(
   actual,
-  pending,
+  forecast,
   goal
 ){
 
   actual =
     Math.max(
       0,
-      Number(
-        actual
-      ) ||
-      0
+      Number(actual) || 0
     );
 
-
-  pending =
+  forecast =
     Math.max(
       0,
-      Number(
-        pending
-      ) ||
-      0
+      Number(forecast) || 0
     );
-
 
   goal =
     Math.max(
       0,
-      Number(
-        goal
-      ) ||
-      0
+      Number(goal) || 0
     );
 
-
-  const forecast =
-    actual +
-    pending;
-
-
-  const W =
-    280;
-
-
-  const H =
-    220;
-
-
-  const left =
-    37;
-
-
-  const right =
-    18;
-
-
-  const top =
-    20;
-
-
-  const bottom =
-    28;
-
-
-  const chartH =
-    H -
-    top -
-    bottom;
-
-
-  const baseline =
-    top +
-    chartH;
-
+  const W = 300;
+  const H = 220;
+  const left = 38;
+  const right = 16;
+  const top = 24;
+  const bottom = 38;
+  const chartH = H - top - bottom;
+  const baseline = top + chartH;
 
   let max =
     Math.max(
+      actual,
       forecast,
       goal,
       1
-    );
-
-
-  max *=
-    1.18;
-
+    ) * 1.18;
 
   const y =
     value =>
       baseline -
-      (
-        value /
-        max
-      ) *
-      chartH;
+      (value / max) * chartH;
 
+  const bars = [
+    {
+      label:'실제',
+      value:actual,
+      x:70,
+      fill:'#4385ef'
+    },
+    {
+      label:'가중전망',
+      value:forecast,
+      x:132,
+      fill:'#12b886'
+    },
+    {
+      label:'목표',
+      value:goal,
+      x:194,
+      fill:'#7b5cf0'
+    }
+  ];
 
-  const barWidth =
-    78;
-
-
-  const barX =
-    (
-      W -
-      barWidth
-    ) /
-    2;
-
-
-  const actualY =
-    y(
-      actual
-    );
-
-
-  const forecastY =
-    y(
-      forecast
-    );
-
-
-  const goalY =
-    y(
-      goal
-    );
-
-
-  const actualHeight =
-    baseline -
-    actualY;
-
-
-  const pendingHeight =
-    actualY -
-    forecastY;
-
-
-  /*
-   * Grid / Y labels
-   */
-  let grids =
-    '';
-
+  const barWidth = 40;
+  let grids = '';
 
   for (
     let i = 0;
     i <= 4;
     i++
   ) {
+    const value = max * i / 4;
+    const yy = y(value);
 
-    const value =
-      max *
-      i /
-      4;
-
-
-    const yy =
-      y(
-        value
-      );
-
-
-    grids +=
-      `
-
+    grids += `
       <line
         class="z-grid"
         x1="${left}"
@@ -2705,8 +2660,6 @@ function fZendeskForecastChart(
         x2="${W-right}"
         y2="${yy}"
       />
-
-
       <text
         class="z-axis"
         x="${left-6}"
@@ -2715,174 +2668,80 @@ function fZendeskForecastChart(
       >
         ${EOK(value)}
       </text>
-
-      `;
-
+    `;
   }
 
+  const barHtml =
+    bars
+      .map(b=>{
+        const yy = y(b.value);
+        const height = Math.max(0, baseline - yy);
 
-  const gap =
-    goal -
-    forecast;
+        return `
+          <rect
+            x="${b.x}"
+            y="${yy}"
+            width="${barWidth}"
+            height="${height}"
+            rx="4"
+            fill="${b.fill}"
+          />
 
+          <text
+            class="z-total-label"
+            x="${b.x + barWidth/2}"
+            y="${Math.max(15, yy-7)}"
+            text-anchor="middle"
+          >
+            ${EOK(b.value)}
+          </text>
+
+          <text
+            class="z-axis"
+            x="${b.x + barWidth/2}"
+            y="${H-10}"
+            text-anchor="middle"
+          >
+            ${b.label}
+          </text>
+        `;
+      })
+      .join('');
 
   return `
-
     <div class="z-forecast">
 
-
       <div class="z-forecast-legend">
-
-        <span class="z-legend-item">
-          <i class="z-legend-goal"></i>
-          목표
-        </span>
-
-        <span class="z-legend-item">
-          <i class="z-legend-pending"></i>
-          예상 Pipeline
-        </span>
-
         <span class="z-legend-item">
           <i class="z-legend-actual"></i>
           실제 매출
         </span>
-
+        <span class="z-legend-item">
+          <i class="z-legend-pending" style="background:#12b886"></i>
+          가중전망
+        </span>
+        <span class="z-legend-item">
+          <i class="z-legend-goal"></i>
+          목표
+        </span>
       </div>
-
 
       <svg
         viewBox="0 0 ${W} ${H}"
         role="img"
+        aria-label="실제 매출, 가중전망, 연간 목표 비교"
       >
-
         ${grids}
-
-
-        <!-- Actual -->
-
-        <rect
-          x="${barX}"
-          y="${actualY}"
-          width="${barWidth}"
-          height="${actualHeight}"
-          fill="#4385ef"
-        />
-
-
-        <!-- Pending Forecast -->
-
-        ${
-          pendingHeight > 0
-
-            ? `
-              <rect
-                x="${barX}"
-                y="${forecastY}"
-                width="${barWidth}"
-                height="${pendingHeight}"
-                fill="#a4e4bd"
-              />
-            `
-
-            : ''
-        }
-
-
-        <!-- Goal -->
-
-        <line
-          x1="${barX-25}"
-          y1="${goalY}"
-          x2="${barX+barWidth+25}"
-          y2="${goalY}"
-          stroke="#222"
-          stroke-width="2"
-        />
-
-
-        <text
-          class="z-goal-label"
-          x="${barX+barWidth+28}"
-          y="${goalY+3}"
-        >
-          목표
-        </text>
-
-
-        <!-- Forecast total -->
-
-        <text
-          class="z-total-label"
-          x="${W/2}"
-          y="${
-            Math.max(
-              15,
-              forecastY -
-              7
-            )
-          }"
-          text-anchor="middle"
-        >
-          ${EOK(forecast)}
-        </text>
-
-
-        <!-- X label -->
-
-        <text
-          class="z-axis"
-          x="${W/2}"
-          y="${H-7}"
-          text-anchor="middle"
-        >
-          총 예상 매출
-        </text>
-
+        ${barHtml}
       </svg>
 
-
       <div class="z-forecast-summary">
-
-        <b>
-          Forecast ${EOK(forecast)}
-        </b>
-
-        <span
-          class="${
-            gap <= 0
-              ? 'z-gap-good'
-              : 'z-gap-bad'
-          }"
-        >
-
-          ${
-            gap > 0
-
-              ? (
-                  '목표까지 ' +
-                  EOK(
-                    gap
-                  )
-                )
-
-              : (
-                  '목표 대비 ' +
-                  EOK(
-                    Math.abs(
-                      gap
-                    )
-                  ) +
-                  ' 초과'
-                )
-          }
-
+        <span>
+          실제 매출 · 가중 Pipeline 반영 전망 · 연간 목표
         </span>
-
       </div>
 
     </div>
-
   `;
 }
 
@@ -3555,21 +3414,21 @@ PAGE.dash = async ()=>{
       </div>
 
 
-      <!-- Zendesk Forecast -->
+      <!-- 실제 vs 가중전망 vs 목표 -->
 
       <div class="card">
 
         <div class="f-card-title">
-          Forecast vs Actual
+          실제 vs 가중전망 vs 목표
         </div>
 
 
         ${
-          fZendeskForecastChart(
+          fSalesCompareChart(
 
             k.yearSales,
 
-            f.weightedPipelineThisYear,
+            f.forecastSales,
 
             f.target
 
@@ -4792,6 +4651,77 @@ async function doConvert(leadId, mode){
 
 /* 활동 등록 */
 function activityForm(ctx){
+  ctx = ctx || {};
+
+  const canChangeStage =
+    !!ctx.opportunityId;
+
+  const salesStages =
+    (
+      S.boot.codes.OPP_STAGE ||
+      []
+    )
+      .filter(
+        stage =>
+          [
+            '계약완료',
+            '운영',
+            '종료'
+          ]
+            .indexOf(stage) < 0
+      );
+
+  const stageBlock =
+    canChangeStage
+      ? `
+        <div class="f full">
+          <label style="
+            display:flex;
+            align-items:center;
+            gap:8px;
+            cursor:pointer;
+            color:var(--ink)
+          ">
+            <input
+              id="aStageChange"
+              type="checkbox"
+              style="width:auto;margin:0"
+              onchange="toggleActivityStageFields()"
+            >
+            이번 활동 결과와 함께 영업단계 변경
+          </label>
+
+          <div
+            id="aStageFields"
+            style="display:none;margin-top:9px"
+          >
+            <select id="aStageAfter">
+              <option value="" selected disabled>
+                변경할 단계 선택
+              </option>
+              ${opts(salesStages)}
+            </select>
+
+            <div style="
+              margin-top:9px;
+              font-size:12px;
+              font-weight:700;
+              color:#b45309;
+              background:#fff7ed;
+              border:1px solid #fed7aa;
+              border-radius:8px;
+              padding:9px 11px;
+              line-height:1.55
+            ">
+              ⚠ '계약완료'는 여기서 선택할 수 없습니다.<br>
+              계약 완료는 반드시 하단 <b>[계약 등록]</b> 버튼으로 처리하세요.
+              금액·운영기간이 있어야 매출과 운영 데이터가 생성됩니다.
+            </div>
+          </div>
+        </div>
+      `
+      : '';
+
   modal(
     '활동 기록',
     `
@@ -4820,11 +4750,6 @@ function activityForm(ctx){
         <input id="aDate" type="date">
       </div>
 
-      <div class="f">
-        <label>다음 액션일</label>
-        <input id="aNext" type="date">
-      </div>
-
       <div class="f full">
         <label>
           내용
@@ -4836,6 +4761,35 @@ function activityForm(ctx){
           rows="3"
         ></textarea>
       </div>
+
+      ${ctx.completeTaskId?`<div class="f full" style="background:var(--green-s,#eefaf4);border-radius:8px;padding:9px 11px"><label style="display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;margin:0"><input type="checkbox" id="aDoneTask" checked style="width:auto"> 이 활동으로 예정된 '다음 할 일'을 완료 처리 <span style="font-weight:500;color:var(--ink3)">(오늘 할 일 중복 방지)</span></label></div>`:''}
+
+      ${stageBlock}
+
+      <div class="f full" style="
+        border-top:1px solid var(--line);
+        padding-top:12px;
+        margin-top:2px
+      ">
+        <label>다음 할 일 <span style="color:var(--ink3)">(선택)</span></label>
+        <input
+          id="aNextTaskTitle"
+          placeholder="예: 제안서 전달, 견적 회신 확인"
+        >
+      </div>
+
+      <div class="f">
+        <label>다음 할 일 기한</label>
+        <input id="aNextTaskDue" type="date">
+      </div>
+
+      <div class="f">
+        <label>다음 할 일 유형</label>
+        <select id="aNextTaskType">
+          <option value="">자동 분류</option>
+          ${opts(S.boot.codes.TASK_TYPE || [])}
+        </select>
+      </div>
     </div>
 
     <p style="
@@ -4843,8 +4797,8 @@ function activityForm(ctx){
       font-size:12.5px;
       color:var(--ink3)
     ">
-      부재였다면 다음 액션일을 꼭 남겨 주세요.
-      대시보드 Follow-up에 표시됩니다.
+      한 번의 저장으로 활동 결과, 영업단계, 다음 할 일을 함께 반영합니다.
+      단계변경을 체크하지 않으면 현재 단계가 유지됩니다.
     </p>
     `,
 
@@ -4866,8 +4820,69 @@ function activityForm(ctx){
   );
 }
 
+function toggleActivityStageFields(){
+  const check =
+    document.getElementById(
+      'aStageChange'
+    );
+
+  const fields =
+    document.getElementById(
+      'aStageFields'
+    );
+
+  if (!fields) return;
+
+  fields.style.display =
+    check && check.checked
+      ? 'block'
+      : 'none';
+}
+
 async function saveActivity(ctx){
   try{
+    const nextTaskTitle =
+      val('aNextTaskTitle');
+
+    const nextTaskDueDate =
+      val('aNextTaskDue');
+
+    if (
+      (nextTaskTitle && !nextTaskDueDate) ||
+      (!nextTaskTitle && nextTaskDueDate)
+    ) {
+      toast(
+        '다음 할 일의 내용과 기한을 함께 입력해 주세요.',
+        true
+      );
+      return;
+    }
+
+    const stageCheck =
+      document.getElementById(
+        'aStageChange'
+      );
+
+    if (
+      ctx.opportunityId &&
+      stageCheck &&
+      stageCheck.checked &&
+      !val('aStageAfter')
+    ) {
+      toast(
+        '변경할 영업단계를 선택해 주세요.',
+        true
+      );
+      return;
+    }
+
+    const stageAfter =
+      ctx.opportunityId &&
+      stageCheck &&
+      stageCheck.checked
+        ? val('aStageAfter')
+        : '__keep__';
+
     await api(
       'createActivity',
       Object.assign(
@@ -4878,7 +4893,11 @@ async function saveActivity(ctx){
           result: val('aResult'),
           content: val('aContent'),
           activityDate: val('aDate'),
-          nextActionDate: val('aNext')
+          stageAfter: stageAfter,
+          nextTaskTitle: nextTaskTitle,
+          nextTaskType: val('aNextTaskType'),
+          nextTaskDueDate: nextTaskDueDate,
+          completeTaskId: (ctx.completeTaskId && (document.getElementById('aDoneTask') ? document.getElementById('aDoneTask').checked : true)) ? ctx.completeTaskId : ''
         }
       )
     );
@@ -5079,35 +5098,244 @@ PAGE.opp = async ()=>{
     </div>
     <div class="kb" id="kb">${pipelineHtml(cols)}</div>`;
   api('getPipelineHealth', '').then(renderPipeHealth);
+
+  if (S.pipelineFocusStage) {
+    const focusStage = S.pipelineFocusStage;
+    S.pipelineFocusStage = '';
+    setTimeout(
+      ()=>pipeFocusStage(focusStage),
+      120
+    );
+  }
 };
+function pipelineHealthHtml(h, mode){
+  h = h || {};
+  const stages = h.stages || [];
+  const totals = h.totals || {
+    count:0,
+    expectedAmount:0,
+    weightedAmount:0,
+    stuck:0
+  };
+
+  const ranked =
+    stages
+      .filter(s => Number(s.count || 0) > 0)
+      .slice()
+      .sort((a,b)=>{
+        const stuckDiff =
+          Number(b.stuck || 0) -
+          Number(a.stuck || 0);
+
+        if (stuckDiff) return stuckDiff;
+
+        const ar =
+          Number(a.count || 0)
+            ? Number(a.stuck || 0) / Number(a.count || 1)
+            : 0;
+
+        const br =
+          Number(b.count || 0)
+            ? Number(b.stuck || 0) / Number(b.count || 1)
+            : 0;
+
+        if (br !== ar) return br - ar;
+
+        return Number(b.count || 0) - Number(a.count || 0);
+      });
+
+  const focus =
+    Number(totals.stuck || 0) > 0
+      ? ranked[0]
+      : null;
+
+  const focusRate =
+    focus && Number(focus.count || 0)
+      ? Math.round(
+          Number(focus.stuck || 0) /
+          Number(focus.count || 1) *
+          100
+        )
+      : 0;
+
+  const cells =
+    stages.map((sSt, idx)=>{
+      const count = Number(sSt.count || 0);
+      const stuck = Number(sSt.stuck || 0);
+      const rate =
+        count
+          ? Math.round(stuck / count * 100)
+          : 0;
+
+      const riskClass =
+        rate >= 60
+          ? 'danger'
+          : rate >= 30
+            ? 'warn'
+            : '';
+
+      const isFocus =
+        !!(
+          focus &&
+          focus.stage === sSt.stage
+        );
+
+      const click =
+        mode === 'dash'
+          ? `openPipelineStage('${esc(sSt.stage)}')`
+          : `pipeFocusStage('${esc(sSt.stage)}')`;
+
+      return `
+        <div
+          class="phz-cell${stuck>0?' hot':''}${isFocus?' bottleneck':''}"
+          onclick="${click}"
+          title="${esc(sSt.stage)} 단계 영업건 보기"
+        >
+          <div class="phz-stage-row">
+            <span class="phz-stage">${esc(sSt.stage)}</span>
+            ${isFocus?'<span class="phz-flag">병목 후보</span>':''}
+          </div>
+
+          <div class="phz-main">
+            <div class="phz-cnt">
+              ${count}<em>건</em>
+            </div>
+            <div class="phz-amt">
+              예상 ${W(sSt.expectedAmount || 0)}원
+            </div>
+          </div>
+
+          <div class="phz-risk ${riskClass}">
+            <i style="width:${Math.max(0,Math.min(100,rate))}%"></i>
+          </div>
+
+          <div class="phz-foot">
+            <span class="${stuck>0?'risk':'ok'}">
+              ${stuck>0?'관리 필요 '+stuck+'건':'관리 필요 0건'}
+            </span>
+            <span>${count?rate:0}%</span>
+          </div>
+
+          ${
+            idx < stages.length - 1
+              ? '<span class="phz-stage-arrow">›</span>'
+              : ''
+          }
+        </div>
+      `;
+    }).join('');
+
+  return `
+    <div class="phz-panel">
+
+      <div class="phz-top">
+
+        <div class="phz-titlebox">
+          <div class="phz-kicker">PRE-CONTRACT HEALTH</div>
+          <div class="phz-title">계약 전 프로젝트 · 영업 현황</div>
+          <div class="phz-note">
+            관리 필요 = 다음 액션 없음 또는 기한 초과
+          </div>
+        </div>
+
+        <div class="phz-metrics">
+          <div class="phz-metric">
+            <span>진행 영업건</span>
+            <b>${W(totals.count || 0)}건</b>
+          </div>
+          <div class="phz-metric">
+            <span>예상금액</span>
+            <b>${W(totals.expectedAmount || 0)}원</b>
+          </div>
+          <div class="phz-metric">
+            <span>가중전망</span>
+            <b>${W(totals.weightedAmount || 0)}원</b>
+          </div>
+          <div class="phz-metric alert">
+            <span>관리 필요</span>
+            <b>${W(totals.stuck || 0)}건</b>
+          </div>
+        </div>
+
+        ${
+          focus
+            ? `
+              <div class="phz-focus">
+                <span>지금 먼저 볼 단계</span>
+                <b>${esc(focus.stage)} · ${focus.stuck}/${focus.count}건 관리 필요</b>
+                <small>
+                  관리필요율 ${focusRate}% · 이 단계부터 우선 확인하세요.
+                </small>
+              </div>
+            `
+            : `
+              <div class="phz-focus good">
+                <span>Pipeline Health</span>
+                <b>현재 관리 필요 영업건이 없습니다.</b>
+                <small>다음 액션과 기한이 모두 잡혀 있습니다.</small>
+              </div>
+            `
+        }
+
+      </div>
+
+      <div class="phz-row">
+        ${cells}
+      </div>
+
+    </div>
+  `;
+}
+
 function renderPipeHealth(h){
   const el = document.getElementById('pipeHealth');
   if (!el || !h) return;
-  const cells = h.stages.map(sSt=>{
-    const badge = sSt.stuck>0
-      ? `<span class="phz-stuck">정체 ${sSt.stuck}</span>`
-      : `<span class="phz-ok">·</span>`;
-    return `<div class="phz-cell${sSt.stuck>0?' hot':''}">
-      <div class="phz-stage">${esc(sSt.stage)}</div>
-      <div class="phz-cnt">${sSt.count}<em>건</em></div>
-      <div class="phz-amt">${W(sSt.weightedAmount)}원</div>
-      ${badge}</div>`;
-  }).join('<span class="phz-arrow">›</span>');
-  el.innerHTML = `
-    <div class="phz-head">
-      <b>계약 전 파이프라인</b>
-      <span class="phz-sum">진행 ${h.totals.count}건 · 가중예상 ${W(h.totals.weightedAmount)}원${
-        h.totals.stuck>0 ? ` · <span class="phz-stuck">정체 ${h.totals.stuck}건</span>` : ' · 정체 0건'
-      }</span>
-    </div>
-    <div class="phz-row">${cells}</div>`;
+  el.innerHTML = pipelineHealthHtml(h, 'pipeline');
+}
+
+function openPipelineStage(stage){
+  S.pipelineFocusStage = stage || '';
+  go('opp');
+}
+
+function pipeFocusStage(stage){
+  const nodes =
+    Array.from(
+      document.querySelectorAll(
+        '#kb .kcol'
+      )
+    );
+
+  const el =
+    nodes.find(
+      node =>
+        node.getAttribute('data-stage') ===
+        stage
+    );
+
+  if (!el) return;
+
+  el.scrollIntoView({
+    behavior:'smooth',
+    block:'nearest',
+    inline:'center'
+  });
+
+  el.classList.remove('focus-flash');
+  void el.offsetWidth;
+  el.classList.add('focus-flash');
+
+  setTimeout(
+    ()=>el.classList.remove('focus-flash'),
+    1200
+  );
 }
 
 const pipelineHtml =
   cols =>
     cols.map(c => `
 
-      <div class="kcol">
+      <div class="kcol" data-stage="${esc(c.stage)}">
 
         <div class="kh">
 
@@ -5281,16 +5509,40 @@ async function reloadPipeline(ownerId){
 }
 
 async function loadOppList(){
-  const pane = document.querySelector('[data-pane="1"]');
   const rows = await api('listOpportunities', {});
-  pane.innerHTML = `<div class="card"><div class="ct"><span class="ico">◈</span>영업건 목록<span class="more">${rows.length}건</span></div>
-    ${tbl(['영업건ID','고객사','영업건명','제품','단계','확도','담당','예상금액','가중금액','예상 계약일'],
+  S.oppRows = rows;
+  S.oppListFilter = S.oppListFilter || '전체';
+  renderOppList();
+}
+function filterOppList(g){ S.oppListFilter = g; renderOppList(); }
+function renderOppList(){
+  const pane = document.querySelector('[data-pane="1"]');
+  if (!pane) return;
+  const g = S.oppListFilter || '전체';
+  const all = S.oppRows || [];
+  const isOpen = o => o.result!==true && o.result!==false;
+  const cnt = {
+    전체: all.length,
+    진행: all.filter(isOpen).length,
+    성공: all.filter(o=>o.result===true).length,
+    실패: all.filter(o=>o.result===false).length
+  };
+  const rows = g==='진행' ? all.filter(isOpen)
+    : g==='성공' ? all.filter(o=>o.result===true)
+    : g==='실패' ? all.filter(o=>o.result===false)
+    : all;
+  pane.innerHTML = `
+    <div class="chips">
+      ${['전체','진행','성공','실패'].map(x=>`<button class="chip ${g===x?'on':''}" onclick="filterOppList('${x}')">${x}<em>${cnt[x]}</em></button>`).join('')}
+    </div>
+    <div class="card"><div class="ct"><span class="ico">◈</span>영업건 목록<span class="more">${rows.length}건</span></div>
+    ${tbl(['영업건ID','고객사','영업건명','제품','단계','확도','담당','예상금액','결과'],
       rows.map(o=>`<tr onclick="openOpp('${o.opportunityId}')">
         <td class="id">${esc(o.opportunityId)}</td><td class="nm">${esc(o.accountName)}</td><td>${esc(o.name)}</td>
         <td>${esc(o.product||'-')}</td><td><span class="badge ${BG(o.stage)}">${esc(o.stage)}</span></td>
         <td>${o.probability}%</td><td>${esc(o.ownerName||'-')}</td>
-        <td class="r">${W(o.expectedAmount)}원</td><td class="r">${W(o.weightedAmount)}원</td>
-        <td>${esc(o.expectedCloseDate||'-')}</td></tr>`))}</div>`;
+        <td class="r">${W(o.expectedAmount)}원</td>
+        <td>${o.result===true?'<span class="badge b-win">성공</span>':o.result===false?`<span class="badge b-lose">실패${o.lostReason?' · '+esc(o.lostReason):''}</span>`:'<span class="badge b-run">진행</span>'}</td></tr>`))}</div>`;
 }
 
 function newOppForm(accountId){
@@ -5441,25 +5693,6 @@ async function openOpp(opportunityId){
         </div>
 
 
-        ${
-          state === 'complete'
-            ? ''
-            : `
-              <button
-                class="btn"
-                onclick="
-                  activityForm({
-                    opportunityId:'${o.opportunityId}',
-                    accountId:'${o.accountId}',
-                    contactId:'${o.contactId||''}',
-                    leadId:'${o.leadId||''}'
-                  })
-                "
-              >
-                + 활동 기록
-              </button>
-            `
-        }
 
       </div>
 
@@ -5475,7 +5708,10 @@ async function openOpp(opportunityId){
           <td class="nm">${esc(q.quoteNumber)}</td><td>${esc(q.quoteDate)}</td><td>${W(q.quantity)}</td>
           <td class="r">${W(q.totalAmount)}원</td>
           <td><span class="badge ${BG(q.status)}">${esc(q.status)}</span></td></tr>`))}
-        <div style="margin-top:12px"><button class="btn ghost" onclick="quoteForm('${o.opportunityId}')">+ 견적 생성</button></div>
+        <div style="margin-top:12px;display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn ghost" onclick="quoteForm('${o.opportunityId}')">견적서 작성 ↗</button>
+          <button class="btn ghost" onclick="showExternalQuoteCandidates('${o.opportunityId}')">외부 견적 가져오기</button>
+        </div>
       </div>
       <div>
         <div class="ct" style="font-size:14px"><span class="ico">◔</span>활동이력</div>
@@ -5484,9 +5720,9 @@ async function openOpp(opportunityId){
           <div class="dt">${esc(String(a.activityDate).slice(0,10))}</div></div>`).join('') || '<div class="empty">활동 없음</div>'}
       </div>
     </div>`,
-    `<button class="btn ghost" onclick="activityForm({opportunityId:'${o.opportunityId}',accountId:'${o.accountId}'})">활동 기록</button>
+    `<button class="btn ghost" onclick="activityForm({opportunityId:'${o.opportunityId}',accountId:'${o.accountId}',completeTaskId:'${(d.action&&d.action.taskId)||''}'})">활동 기록</button>
      ${d.contract?`<button class="btn ghost" onclick="operationForm('${d.contract.contractId}')">운영 정보</button>`
-                 :`<button class="btn" onclick="contractForm('${o.opportunityId}',${o.expectedAmount||0})">계약 등록</button>`}
+                 :`<button class="btn" onclick="contractForm('${o.opportunityId}',${o.expectedAmount||0},'${esc(o.product||'')}','${o.ownerId||''}')">계약 등록</button>`}
      <button class="btn danger-ghost" onclick="loseOppForm('${o.opportunityId}')">실패 처리</button>`, true);
 }
 
@@ -5569,52 +5805,613 @@ async function doLoseOpp(oppId){
   }catch(e){}
 }
 
-/* 견적 */
+/* 견적 — 외부 견적서 앱 연동 (외부 앱 코드는 수정하지 않음) */
+function clearExternalQuoteSyncTimer(){
+  if (S.externalQuoteSyncTimer){
+    clearInterval(S.externalQuoteSyncTimer);
+    S.externalQuoteSyncTimer = null;
+  }
+}
+
 function quoteForm(oppId){
-  const prods = S.boot.products;
-  modal('견적 생성', `
-    <div class="form">
-      <div class="f"><label>상품 <span>*</span></label><select id="qProduct" onchange="fillUnitPrice()">
-        ${prods.map((p,i)=>`<option value="${esc(p.productName)}" data-op="${esc(p.option)}" data-up="${p.unitPrice}">${esc(p.productName)} · ${esc(p.option)}</option>`).join('')}</select></div>
-      <div class="f"><label>옵션</label><input id="qOption" value="${prods[0]?esc(prods[0].option):''}"></div>
-      <div class="f"><label>수량(사용인원) <span>*</span></label><input id="qQty" type="number" value="100" oninput="previewQuote()"></div>
-      <div class="f"><label>단가 <span>*</span></label><input id="qUp" type="number" value="${prods[0]?prods[0].unitPrice:0}" oninput="previewQuote()"></div>
-      <div class="f"><label>할인율 (%)</label><input id="qDc" type="number" value="0" oninput="previewQuote()"></div>
-      <div class="f"><label>견적일</label><input id="qDate" type="date"></div>
-      <div class="f full"><label>비고</label><input id="qNote" placeholder="고객사 요청사항"></div>
-    </div>
-    <div class="hl" style="flex-direction:column;align-items:stretch;gap:8px" id="qPreview"></div>`,
-    `<button class="btn ghost" onclick="openOpp('${oppId}')">취소</button>
-     <button class="btn" onclick="saveQuote('${oppId}')">저장</button>`);
-  previewQuote();
+  clearExternalQuoteSyncTimer();
+
+  /*
+   * 외부 견적서 앱은 먼저 즉시 연다.
+   * 로그 시트 권한 확인보다 앞서 실행하므로,
+   * CRM의 로그 접근 권한이 없어도 견적서 작성 자체는 절대 막히지 않는다.
+   */
+  const extWin =
+    window.open(
+      EXTERNAL_QUOTE_APP_URL,
+      '_blank'
+    );
+
+  apiSilent(
+    'beginExternalQuoteSync',
+    oppId
+  )
+    .then(ctx=>{
+      S.externalQuoteSync =
+        ctx;
+
+      if (!ctx.syncAvailable) {
+        modal(
+          '외부 견적서 작성',
+          `
+          <div style="padding:2px 2px 4px">
+            <div style="
+              background:var(--blue-s);
+              border:1px solid #cddaff;
+              border-radius:12px;
+              padding:15px 16px;
+              margin-bottom:13px
+            ">
+              <div style="
+                font-size:14px;
+                font-weight:800;
+                color:var(--ink);
+                margin-bottom:6px
+              ">
+                ${esc(ctx.accountName)} 견적서 앱을 열었습니다.
+              </div>
+
+              <div style="
+                font-size:12.5px;
+                color:var(--ink2);
+                line-height:1.65
+              ">
+                외부 견적서 작성은 정상적으로 사용할 수 있습니다.<br>
+                다만 현재 CRM 실행계정에 외부 발행이력 로그 시트의 읽기 권한이 없어
+                <b>자동 금액 반영만 일시적으로 비활성화</b>되어 있습니다.
+              </div>
+            </div>
+
+            <div style="
+              background:var(--amber-s);
+              border:1px solid #f6d79b;
+              border-radius:10px;
+              padding:12px 14px;
+              font-size:12px;
+              color:var(--ink2);
+              line-height:1.65
+            ">
+              ${
+                ctx.effectiveUser
+                  ? `CRM 실행계정: <b>${esc(ctx.effectiveUser)}</b><br>`
+                  : ''
+              }
+              외부 견적서 로그 시트에 위 계정의 <b>보기 권한</b>을 한 번만 추가하면
+              이후부터는 외부 견적 발행금액이 CRM 영업금액으로 자동 반영됩니다.
+            </div>
+          </div>
+          `,
+          `
+          <button
+            class="btn ghost"
+            onclick="showExternalQuoteCandidates('${oppId}')"
+          >
+            권한 확인 / 견적 가져오기
+          </button>
+
+          <button
+            class="btn"
+            onclick="closeModal()"
+          >
+            확인
+          </button>
+          `
+        );
+
+        return;
+      }
+
+      modal(
+        '외부 견적서 작성',
+        `
+        <div style="padding:2px 2px 4px">
+          <div style="
+            background:var(--blue-s);
+            border:1px solid #cddaff;
+            border-radius:12px;
+            padding:15px 16px;
+            margin-bottom:13px
+          ">
+            <div style="
+              font-size:14px;
+              font-weight:800;
+              color:var(--ink);
+              margin-bottom:6px
+            ">
+              ${esc(ctx.accountName)} 견적서 연동 대기 중
+            </div>
+
+            <div style="
+              font-size:12.5px;
+              color:var(--ink2);
+              line-height:1.65
+            ">
+              외부 견적서 앱이 새 탭에서 열렸습니다.<br>
+              외부 앱에서 <b>견적서</b>를 작성한 뒤
+              <b>PDF 다운로드</b> 또는 <b>Drive 저장</b>을 완료하면
+              CRM이 자동으로 감지합니다.
+            </div>
+          </div>
+
+          <div
+            id="extQuoteSyncState"
+            style="
+              display:flex;
+              align-items:center;
+              gap:8px;
+              font-size:12.5px;
+              color:var(--ink2);
+              padding:8px 2px
+            "
+          >
+            <span style="
+              width:8px;
+              height:8px;
+              border-radius:50%;
+              background:var(--amber);
+              display:inline-block
+            "></span>
+            외부 견적서 발행 완료를 확인하고 있습니다…
+          </div>
+        </div>
+        `,
+        `
+        <button
+          class="btn ghost"
+          onclick="showExternalQuoteCandidates('${oppId}')"
+        >
+          최근 견적 직접 선택
+        </button>
+
+        <button
+          class="btn"
+          onclick="checkExternalQuoteNow()"
+        >
+          지금 확인
+        </button>
+        `
+      );
+
+      startExternalQuotePolling();
+    })
+    .catch((e)=>{
+      /*
+       * 외부 앱은 이미 열렸으므로 연동 초기화 실패가
+       * 견적서 작성 자체를 막아서는 안 된다.
+       * 빨간 Toast도 띄우지 않는다.
+       */
+      if (!extWin) {
+        window.open(
+          EXTERNAL_QUOTE_APP_URL,
+          '_blank'
+        );
+      }
+
+      S.externalQuoteSync = {
+        opportunityId: oppId,
+        syncAvailable: false,
+        afterRow: 0
+      };
+
+      console.warn(
+        '외부 견적 연동 초기화 실패:',
+        e && e.message ? e.message : e
+      );
+    });
 }
-function fillUnitPrice(){
-  const el = document.getElementById('qProduct');
-  const op = el.selectedOptions[0];
-  document.getElementById('qOption').value = op.dataset.op;
-  document.getElementById('qUp').value = op.dataset.up;
-  previewQuote();
+
+
+function startExternalQuotePolling(){
+  clearExternalQuoteSyncTimer();
+
+  if (
+    !S.externalQuoteSync ||
+    !S.externalQuoteSync.syncAvailable
+  ) {
+    return;
+  }
+
+  let busy = false;
+  let tries = 0;
+
+  S.externalQuoteSyncTimer =
+    setInterval(
+      async ()=>{
+        if (
+          busy ||
+          !S.externalQuoteSync
+        ) {
+          return;
+        }
+
+        busy = true;
+        tries++;
+
+        try{
+          const ctx =
+            S.externalQuoteSync;
+
+          const r =
+            await apiSilent(
+              'checkExternalQuoteSync',
+              ctx.opportunityId,
+              ctx.afterRow
+            );
+
+          if (
+            r &&
+            r.syncAvailable === false
+          ) {
+            clearExternalQuoteSyncTimer();
+
+            const state =
+              document.getElementById(
+                'extQuoteSyncState'
+              );
+
+            if (state) {
+              state.innerHTML =
+                `<span style="width:8px;height:8px;border-radius:50%;background:var(--amber);display:inline-block"></span>
+                 자동 연동 권한을 확인할 수 없습니다. 견적서 작성은 계속 가능합니다.`;
+            }
+
+            return;
+          }
+
+          if (
+            r &&
+            r.lastRow
+          ) {
+            ctx.afterRow =
+              r.lastRow;
+          }
+
+          if (
+            r &&
+            r.found
+          ) {
+            clearExternalQuoteSyncTimer();
+            S.externalQuoteSync = null;
+
+            const state =
+              document.getElementById(
+                'extQuoteSyncState'
+              );
+
+            if (state) {
+              state.innerHTML =
+                `<span style="width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block"></span>
+                 CRM 반영 완료 · 공급가액 ${W(r.supplyAmount)}원 · VAT 포함 ${W(r.totalAmount)}원`;
+            }
+
+            toast(
+              '외부 견적서를 CRM에 반영했습니다.'
+            );
+
+            setTimeout(
+              ()=>{
+                closeModal();
+                openOpp(
+                  ctx.opportunityId
+                );
+              },
+              650
+            );
+
+            return;
+          }
+
+          if (
+            tries >= 360
+          ) {
+            clearExternalQuoteSyncTimer();
+
+            const state =
+              document.getElementById(
+                'extQuoteSyncState'
+              );
+
+            if (state) {
+              state.textContent =
+                '자동 확인이 종료되었습니다. [지금 확인]을 눌러 다시 확인할 수 있습니다.';
+            }
+          }
+
+        }catch(e){
+          clearExternalQuoteSyncTimer();
+        }
+        finally{
+          busy = false;
+        }
+      },
+      5000
+    );
 }
-function previewQuote(){
-  const qty = Number(val('qQty'))||0, up = Number(val('qUp'))||0, dc = Number(val('qDc'))||0;
-  const supply = Math.round(qty*up*(1-dc/100)), vat = Math.round(supply*0.1);
-  document.getElementById('qPreview').innerHTML = `
-    <div style="display:flex;justify-content:space-between"><b>공급가액</b><span>${W(supply)}원</span></div>
-    <div style="display:flex;justify-content:space-between"><b>부가세</b><span>${W(vat)}원</span></div>
-    <div style="display:flex;justify-content:space-between;align-items:center"><b>총액</b><span class="big">${W(supply+vat)}원</span></div>`;
+
+
+async function checkExternalQuoteNow(){
+  const ctx =
+    S.externalQuoteSync;
+
+  if (!ctx){
+    toast(
+      '진행 중인 외부 견적 연동이 없습니다.',
+      true
+    );
+    return;
+  }
+
+  const r =
+    await apiSilent(
+      'checkExternalQuoteSync',
+      ctx.opportunityId,
+      ctx.afterRow
+    );
+
+  if (
+    r &&
+    r.syncAvailable === false
+  ) {
+    toast(
+      '외부 견적 로그 시트 읽기 권한이 없어 자동 반영할 수 없습니다.',
+      true
+    );
+    return;
+  }
+
+  if (
+    r &&
+    r.lastRow
+  ) {
+    ctx.afterRow =
+      r.lastRow;
+  }
+
+  if (
+    !r ||
+    !r.found
+  ) {
+    toast(
+      '아직 새 견적서 발행이 확인되지 않았습니다.'
+    );
+    return;
+  }
+
+  clearExternalQuoteSyncTimer();
+  S.externalQuoteSync = null;
+
+  toast(
+    '외부 견적서를 CRM에 반영했습니다.'
+  );
+
+  closeModal();
+
+  openOpp(
+    ctx.opportunityId
+  );
 }
-async function saveQuote(oppId){
-  await api('createQuote', {
-    opportunityId:oppId, product:val('qProduct'), option:val('qOption'), quantity:val('qQty'),
-    unitPrice:val('qUp'), discountRate:val('qDc'), quoteDate:val('qDate'), note:val('qNote')
-  });
-  closeModal(); toast('견적을 저장했습니다.'); openOpp(oppId);
+
+
+async function showExternalQuoteCandidates(oppId){
+  try{
+    const res =
+        await apiSilent(
+          'listExternalQuoteCandidates',
+          oppId
+        );
+
+      if (
+        !res ||
+        res.available === false
+      ) {
+        modal(
+          '외부 견적 연동 권한',
+          `
+          <div style="
+            background:var(--amber-s);
+            border:1px solid #f6d79b;
+            border-radius:12px;
+            padding:15px 16px;
+            line-height:1.65;
+            color:var(--ink2);
+            font-size:12.5px
+          ">
+            CRM이 외부 견적서의 발행 결과와 금액을 자동으로 가져오려면
+            외부 견적서의 <b>발행이력 로그 시트 읽기 권한</b>이 필요합니다.<br><br>
+
+            ${
+              res && res.effectiveUser
+                ? `CRM 실행계정: <b>${esc(res.effectiveUser)}</b><br>`
+                : ''
+            }
+
+            외부 견적서 앱 코드는 수정할 필요가 없습니다.
+            로그 시트 공유 설정에서 위 계정에 <b>보기 권한</b>만 추가하면 됩니다.
+          </div>
+          `,
+          `
+          ${
+            res && res.logSheetUrl
+              ? `<a
+                   class="btn ghost"
+                   href="${esc(res.logSheetUrl)}"
+                   target="_blank"
+                 >
+                   로그 시트 열기 ↗
+                 </a>`
+              : ''
+          }
+
+          <button
+            class="btn"
+            onclick="closeModal()"
+          >
+            확인
+          </button>
+          `
+        );
+
+        return;
+      }
+
+      const rows =
+        res.rows || [];
+
+      modal(
+        '최근 외부 견적 가져오기',
+        `
+        <div style="
+          font-size:12.5px;
+          color:var(--ink2);
+          margin-bottom:12px;
+          line-height:1.55
+        ">
+          이 고객사 명의로 최근 발행된 외부 견적서입니다.
+          자동 감지가 되지 않은 경우 해당 영업건에 직접 연결할 견적을 선택하세요.
+        </div>
+
+        <div style="
+          display:flex;
+          flex-direction:column;
+          gap:8px;
+          max-height:52vh;
+          overflow:auto
+        ">
+          ${
+            rows.length
+              ? rows.map(
+                  r=>`
+                  <div style="
+                    border:1px solid var(--line);
+                    border-radius:11px;
+                    padding:12px 13px;
+                    display:flex;
+                    align-items:center;
+                    gap:12px
+                  ">
+                    <div style="
+                      flex:1;
+                      min-width:0
+                    ">
+                      <div style="
+                        font-weight:800;
+                        color:var(--ink);
+                        margin-bottom:4px
+                      ">
+                        ${esc(
+                          r.sheetName ||
+                          r.product ||
+                          '외부 견적서'
+                        )}
+                      </div>
+
+                      <div style="
+                        font-size:11.5px;
+                        color:var(--ink3);
+                        line-height:1.55
+                      ">
+                        ${esc(r.issuedAt || r.issueDate || '')}
+                        · 공급가액 ${W(r.supplyAmount)}원
+                        · VAT 포함 ${W(r.totalAmount)}원
+                        ${
+                          r.imported
+                            ? ' · 이미 반영됨'
+                            : ''
+                        }
+                      </div>
+                    </div>
+
+                    ${
+                      r.imported
+                        ? `<span class="badge b-win">반영됨</span>`
+                        : `<button
+                             class="btn"
+                             onclick="importExternalQuote('${oppId}','${r.id}')"
+                           >
+                             CRM 반영
+                           </button>`
+                    }
+                  </div>
+                  `
+                ).join('')
+              : '<div class="empty">이 고객사의 최근 외부 견적서가 없습니다.</div>'
+          }
+        </div>
+        `,
+        `<button class="btn ghost" onclick="closeModal()">닫기</button>`
+      );
+  }catch(e){
+    modal(
+      '외부 견적 가져오기',
+      `
+      <div style="
+        padding:14px 15px;
+        border:1px solid #f6d79b;
+        background:var(--amber-s);
+        border-radius:11px;
+        font-size:12.5px;
+        line-height:1.65;
+        color:var(--ink2)
+      ">
+        외부 견적서 발행이력을 확인할 수 없습니다.<br>
+        자동 연동은 중단되지만 CRM의 다른 기능에는 영향이 없습니다.
+      </div>
+      `,
+      `<button class="btn" onclick="closeModal()">확인</button>`
+    );
+  }
+}
+
+
+async function importExternalQuote(oppId, externalLogId){
+  try{
+    const r =
+      await apiSilent(
+        'importExternalQuoteCandidate',
+        oppId,
+        externalLogId
+      );
+
+    toast(
+      `외부 견적 반영 완료 · 공급가액 ${W(r.supplyAmount)}원`
+    );
+
+    closeModal();
+    openOpp(oppId);
+
+  }catch(e){
+    modal(
+      '외부 견적 가져오기',
+      `
+      <div style="
+        padding:14px 15px;
+        border:1px solid #f6d79b;
+        background:var(--amber-s);
+        border-radius:11px;
+        font-size:12.5px;
+        line-height:1.65;
+        color:var(--ink2)
+      ">
+        외부 견적서 발행이력에 접근하지 못했습니다.<br>
+        외부 견적서 앱 코드는 수정할 필요가 없습니다.<br><br>
+        CRM과 외부 견적서를 <b>같은 Google Workspace 계정</b>으로 실행하고,
+        발행이력 로그 시트에 해당 계정의 접근 권한이 있는지 확인해 주세요.
+      </div>
+      `,
+      `<button class="btn" onclick="closeModal()">확인</button>`
+    );
+  }
 }
 
 async function loadQuotes(){
   const rows = await api('listQuotes', {});
   document.querySelector('[data-pane="2"]').innerHTML = `
-    <div class="card"><div class="ct"><span class="ico">▤</span>견적<span class="more">${rows.length}건</span></div>
+    <div class="card"><div class="ct"><span class="ico">▤</span>견적<span class="more">${rows.length}건 · 외부 견적서 시스템 연동</span></div>
     ${tbl(['견적ID','견적번호','고객사','영업건','상품','수량','단가','할인','공급가액','부가세','견적금액','상태','문서'],
       rows.map(q=>`<tr>
         <td class="id">${esc(q.quoteId)}</td><td>${esc(q.quoteNumber)}</td><td class="nm">${esc(q.accountName)}</td>
@@ -5622,20 +6419,25 @@ async function loadQuotes(){
         <td>${W(q.quantity)}</td><td>${W(q.unitPrice)}원</td><td>${q.discountRate}%</td>
         <td class="r">${W(q.supplyAmount)}원</td><td class="r">${W(q.vat)}원</td><td class="r">${W(q.totalAmount)}원</td>
         <td><select class="selw" style="min-width:96px" onchange="setQuoteStatus('${q.quoteId}',this.value)">${opts(S.boot.codes.QUOTE_STATUS, q.status)}</select></td>
-        <td>${q.driveUrl?`<a href="${esc(q.driveUrl)}" target="_blank">PDF ↗</a>`
-             :`<a onclick="makeQuoteDoc('${q.quoteId}')">생성</a>`}</td></tr>`))}
+        <td>${q.driveUrl?`<a href="${esc(q.driveUrl)}" target="_blank">문서 ↗</a>`:'<span style="color:var(--ink3)">외부 PDF</span>'}</td></tr>`))}
     </div>`;
 }
+
 async function setQuoteStatus(quoteId, status){
-  await api('updateQuoteStatus', quoteId, status); toast('견적상태를 변경했습니다.'); loadQuotes();
+  await api('updateQuoteStatus', quoteId, status);
+  toast('견적상태를 변경했습니다.');
+  loadQuotes();
 }
-async function makeQuoteDoc(quoteId){
-  try { const r = await api('generateQuoteDoc', quoteId); toast('견적서를 만들었습니다.'); window.open(r.url,'_blank'); loadQuotes(); }
-  catch(e){}
+
+// 과거 내부 견적 생성 링크가 남아 있어도 외부 견적 시스템 사용 원칙을 유지한다.
+function makeQuoteDoc(){
+  toast('견적서는 외부 견적서 시스템에서 작성해 주세요.', true);
 }
 
 /* 계약 · 운영 */
-function contractForm(oppId, amount){
+function contractForm(oppId, amount, product, ownerId){
+  const prodOpts = `<option value="">선택</option>` + (S.boot.products||[]).map(pr=>`<option value="${esc(pr.productName)}"${pr.productName===product?' selected':''}>${esc(pr.productName)}${pr.option?' · '+esc(pr.option):''}</option>`).join('');
+  const userOpts = `<option value="">선택</option>` + (S.boot.users||[]).map(u=>`<option value="${esc(u.name)}"${u.userId===ownerId?' selected':''}>${esc(u.name)}</option>`).join('');
   modal('계약 등록', `
     <div class="form">
       <div class="f"><label>계약일 <span>*</span></label><input id="ctDate" type="date"></div>
@@ -5643,10 +6445,11 @@ function contractForm(oppId, amount){
       <div class="f"><label>운영 시작일</label><input id="ctStart" type="date"></div>
       <div class="f"><label>운영 종료일</label><input id="ctEnd" type="date"></div>
       <div class="f"><label>이용 인원</label><input id="ctUser" type="number"></div>
-      <div class="f"><label>이용 서비스</label><input id="ctSvc"></div>
+      <div class="f"><label>제품/서비스</label><select id="ctSvc">${prodOpts}</select></div>
+      <div class="f"><label>운영 담당자</label><select id="ctMgr">${userOpts}</select></div>
       <div class="f full"><label>계약서 Drive URL</label><input id="ctUrl" placeholder="https://drive.google.com/..."></div>
     </div>
-    <p style="margin:12px 0 0;font-size:12.5px;color:var(--ink3)">저장하면 영업건이 계약완료로 바뀌고 매출 데이터가 생성됩니다.</p>`,
+    <p style="margin:12px 0 0;font-size:12.5px;color:var(--ink3)">저장하면 영업건이 계약완료로 바뀌고 매출 데이터가 생성됩니다. 매출 대시보드의 제품·담당 분류는 영업건 기준입니다.</p>`,
     `<button class="btn ghost" onclick="openOpp('${oppId}')">취소</button>
      <button class="btn" onclick="saveContract('${oppId}')">계약 저장</button>`);
 }
@@ -5654,20 +6457,25 @@ async function saveContract(oppId){
   await api('createContract', {
     opportunityId:oppId, contractDate:val('ctDate'), contractAmount:val('ctAmt'),
     startDate:val('ctStart'), endDate:val('ctEnd'), userCount:val('ctUser'),
-    service:val('ctSvc'), driveUrl:val('ctUrl')
+    service:val('ctSvc'), operationManager:val('ctMgr'), driveUrl:val('ctUrl')
   });
   closeModal(); toast('계약을 등록했습니다.'); go('opp');
 }
 function operationForm(contractId){
-  modal('운영 정보', `
+  const c = (S.contractRows||[]).find(x=>x.contractId===contractId) || {};
+  const statusOpts = (S.boot.codes.OPERATION_STATUS||[]).map(v=>`<option value="${esc(v)}"${v===c.operationStatus?' selected':''}>${esc(v)}</option>`).join('');
+  const prodOpts = `<option value="">선택</option>` + (S.boot.products||[]).map(pr=>`<option value="${esc(pr.productName)}"${pr.productName===c.service?' selected':''}>${esc(pr.productName)}</option>`).join('');
+  const userOpts = `<option value="">선택</option>` + (S.boot.users||[]).map(u=>`<option value="${esc(u.name)}"${u.name===c.operationManager?' selected':''}>${esc(u.name)}</option>`).join('');
+  modal('운영 정보 수정', `
+    <p style="margin:0 0 12px;font-size:12.5px;color:var(--ink2)"><b>${esc(c.accountName||'')}</b> · ${esc(c.contractNumber||'')} · 계약금액 ${W(c.contractAmount||0)}원</p>
     <div class="form">
-      <div class="f"><label>운영 상태</label><select id="opStatus">${opts(S.boot.codes.OPERATION_STATUS)}</select></div>
-      <div class="f"><label>운영 담당자</label><input id="opMgr"></div>
-      <div class="f"><label>운영 시작일</label><input id="opStart" type="date"></div>
-      <div class="f"><label>운영 종료일</label><input id="opEnd" type="date"></div>
-      <div class="f"><label>이용 인원</label><input id="opUser" type="number"></div>
-      <div class="f"><label>이용 서비스</label><input id="opSvc"></div>
-      <div class="f full"><label>운영 메모</label><textarea id="opNote" rows="2"></textarea></div>
+      <div class="f"><label>운영 상태</label><select id="opStatus">${statusOpts}</select></div>
+      <div class="f"><label>운영 담당자</label><select id="opMgr">${userOpts}</select></div>
+      <div class="f"><label>운영 시작일</label><input id="opStart" type="date" value="${esc(c.startDate||'')}"></div>
+      <div class="f"><label>운영 종료일</label><input id="opEnd" type="date" value="${esc(c.endDate||'')}"></div>
+      <div class="f"><label>이용 인원</label><input id="opUser" type="number" value="${c.userCount||''}"></div>
+      <div class="f"><label>제품/서비스</label><select id="opSvc">${prodOpts}</select></div>
+      <div class="f full"><label>운영 메모</label><textarea id="opNote" rows="2">${esc(c.note||'')}</textarea></div>
     </div>`,
     `<button class="btn ghost" onclick="closeModal()">취소</button>
      <button class="btn" onclick="saveOperation('${contractId}')">저장</button>`);
@@ -5681,6 +6489,7 @@ async function saveOperation(contractId){
 }
 async function loadContracts(){
   const [rows, cnt] = await Promise.all([api('listContracts', {}), api('contractCounts')]);
+  S.contractRows = rows;
   document.querySelector('[data-pane="3"]').innerHTML = `
     <div class="chips">${['전체','운영예정','운영중','운영종료'].map(g=>`<span class="chip">${g}<em>${cnt[g]||0}</em></span>`).join('')}</div>
     <div class="card"><div class="ct"><span class="ico" style="background:var(--green-s);color:var(--green)">✓</span>계약 / 운영</div>

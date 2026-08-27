@@ -442,12 +442,8 @@ function listOpportunities(
     })
     .sort(
       (a, b) =>
-        num_(
-          b.expectedAmount
-        ) -
-        num_(
-          a.expectedAmount
-        )
+        new Date(b.updatedAt || 0) -
+        new Date(a.updatedAt || 0)
     );
 }
 
@@ -487,51 +483,9 @@ function getPipeline(
             r.result !== false
         )
         .sort(
-          (a, b) => {
-
-            const rank =
-              opportunityActionRank_(a) -
-              opportunityActionRank_(b);
-
-
-            if (rank !== 0) {
-              return rank;
-            }
-
-
-            if (
-              a.nextActionDate &&
-              b.nextActionDate
-            ) {
-
-              const dateDiff =
-                String(
-                  a.nextActionDate
-                )
-                  .localeCompare(
-                    String(
-                      b.nextActionDate
-                    )
-                  );
-
-
-              if (dateDiff !== 0) {
-                return dateDiff;
-              }
-
-            }
-
-
-            return (
-              num_(
-                b.expectedAmount
-              ) -
-              num_(
-                a.expectedAmount
-              )
-            );
-
-          }
+          (a, b) =>
+            new Date(b.updatedAt || 0) -
+            new Date(a.updatedAt || 0)
         );
 
 
