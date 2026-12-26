@@ -1,262 +1,167 @@
-# [ AXCRM : 영업 CRM ]
+<div align="center">
 
+# AXCRM
 
-구름 내부 AX team용 CRM. 대표메일과 랜딩페이지로 들어온 도입문의를 시작으로
-**도입문의 → 초기연락 → 상담 → 소개/옵션안내 → 견적 → 계약협의 → 계약 → 운영 → 매출**
-까지의 흐름을 한 곳에서 관리합니다.
+**One inquiry, followed all the way to revenue.**
 
-Google Sheets를 DB로, Apps Script를 백엔드와 화면으로 쓰는 웹 앱입니다.
-별도 서버나 비용이 들지 않고, 데이터가 스프레드시트에 그대로 남아 있어 언제든 직접 열어볼 수 있습니다.
+A sales CRM for goorm's AX team, running on nothing but Google Sheets and Apps Script.
+
+![Google Apps Script](https://img.shields.io/badge/Google_Apps_Script-4285F4?logo=googleappsscript&logoColor=white)
+![Google Sheets](https://img.shields.io/badge/Google_Sheets-as_database-34A853?logo=googlesheets&logoColor=white)
+![No server](https://img.shields.io/badge/server-none-1f2937)
+
+[한국어 README](README.ko.md)
+
+<img src="assets/inquiry_to_revenue.gif" width="900" alt="An inquiry gets an owner, becomes a customer and a deal, moves along the board, is signed as a contract, and the dashboard numbers go up">
+
+<sub>The app's own screens and code, run locally. All companies, people and amounts are made-up sample data.</sub>
+
+</div>
 
 ---
 
-## 1. 무엇을 해결하나
+## In Short
 
-기획서에서 잡은 목표는 세 가지였습니다.
+Inquiries used to sit in a mailbox and a form. Nobody could say which ones were waiting, or how much money they turned into.
 
-| 문제 | CRM에서의 해법 |
+AXCRM gives every inquiry an owner and a next step, and keeps it linked to everything that follows: customer, deal, quote, contract and revenue.
+
+| Before | With AXCRM |
 |---|---|
-| 문의가 메일함과 폼에 흩어져 놓친다 | 인입 경로를 한 시트로 모으고, 미대응 건을 대시보드 맨 위에 띄운다 |
-| 견적을 3일 안에 보내야 하는데 관리가 안 된다 | 활동에 다음 액션일을 남기면 지연 일수가 자동으로 계산돼 Follow-up에 뜬다 |
-| 문의가 실제 얼마의 매출이 됐는지 모른다 | 문의 → 영업건 → 계약 → 매출을 ID로 연결해 전환율과 누적 매출을 자동 집계한다 |
+| Inquiries get lost between the mailbox and the web form | They land in one list, and the ones with no owner are marked in red |
+| Follow-ups and quotes go out late | Each deal carries a next action. Late ones come first in **Today** and in a morning email |
+| Nobody knows what an inquiry was worth | Inquiry → deal → contract → revenue are linked, so conversion and revenue add up by themselves |
 
----
+## What It Looks Like
 
-## 2. 화면 구성
+### See where deals get stuck
 
-좌측 6개 메뉴. 상단에는 고객사·담당자·영업건·문의를 한 번에 찾는 통합검색이 있습니다.
+The board shows every open deal by stage. The panel on top counts deals that are late or have no next action, and points to the stage that needs help first.
 
-### 대시보드
-- **KPI 4종** — 이번달 신규문의, 진행 영업건(가중 예상금액), 이번달 계약완료, 이번달 매출
-- **내 할 일** — 미배정·미대응 문의, 기한이 지난 Follow-up, 운영 종료 임박 계약을 한데 모아 표시
-- **영업 Pipeline** — 7단계 퍼널을 건수와 예상금액으로
-- **고객 유형별 매출**(도넛), **유입경로별 전환율**(문의 → 계약)
-- **전환 분석 탭** — 문의→계약률, 견적→계약률, 평균 계약 소요일, 월별 추이, 제품별 실적
-- **Follow-up 탭** — 최근 활동 타임라인과 다음 액션 목록
+<img src="assets/pipeline.png" width="900" alt="Pipeline board with a health panel that marks the proposal stage as the bottleneck">
 
-### 도입문의
-- 상태별 탭(전체·신규·진행·계약·실패) + 유입경로/고객유형/담당자 필터
-- 등록 폼(이메일·연락처 형식 검증, 필수값 체크)
-- 상세에서 담당 영업 배정, 상태 이동, 연락 기록, 실패 사유 저장
-- **고객사 전환** — 회사명과 이메일 도메인으로 중복을 확인해, 신규면 고객사·담당자·영업건을 함께 만들고 기존 고객사면 영업건만 추가
+### Know what to do today
 
-### 고객사
-- 상태별 탭(잠재·기존·휴면), 누적 계약금액·매출·최근 접점일 표시
-- 상세에서 담당자 목록, 영업건 이력, 연도별 매출, 최근 활동을 한 화면에
+Late, due today, no next action, coming up, and contracts about to end, all in one list. Finishing a task records the activity and asks for the next one.
 
-### 영업관리
-- **Pipeline** — 9단계 칸반. 카드를 눌러 상세로 이동, 단계를 눌러 이동(변경 이력은 활동으로 자동 기록)
-- **영업건 목록** — 확도와 가중 예상금액 포함
-- **견적** — 수량·단가·할인을 입력하면 공급가액/부가세/총액이 실시간 계산. 차수별로 쌓이고, 최종 견적이 영업건 예상금액에 반영됨. Docs 템플릿을 연결하면 PDF까지 생성해 고객사 폴더에 저장
-- **계약/운영** — 계약 등록 시 영업건 계약완료 + 매출 생성 + 고객사 기존고객 전환이 한 번에. 운영 담당·인원 등 계약 이후 확정되는 값은 나중에 채우는 구조
+<img src="assets/today.png" width="900" alt="Today page listing overdue tasks and deals with no next action">
 
-### 매출
-- 이번달·올해·누적 매출, 이번달 계약 예정금액
-- 고객 유형별 / 월별(최근 12개월) / 고객사별 TOP 10
+### Watch the numbers
 
-### 설정
-- 코드값, 사용자 권한, 상품·단가 확인
+New inquiries, open deals, wins, revenue against the yearly target, and a forecast weighted by stage.
 
----
+<img src="assets/dashboard.png" width="900" alt="Dashboard with monthly revenue, won deals, revenue by product and open pipeline">
 
-## 3. 데이터 구조
+There are also pages for customers (contacts, deals and revenue in one place), quotes, contracts, and revenue analysis with CSV and PDF export. One search box covers them all.
 
-고객사와 영업건을 분리하는 것이 핵심입니다.
+## How It Works
 
-```
-고객사(ACCOUNTS) ─1:N─ 담당자(CONTACTS)
-      │
-      └─1:N─ 영업건(OPPORTUNITIES) ─┬─1:N─ 견적(QUOTES)
-                                    ├─1:1─ 계약(CONTRACTS) ─1:N─ 매출(SALES)
-                                    └─1:N─ 활동이력(ACTIVITIES)
-
-도입문의(LEADS)는 고객사로 확정되기 전 단계. 전환되면 accountId·opportunityId가 채워진다.
+```mermaid
+flowchart LR
+    A["Company<br/>inquiry sheet"] --> B["Inquiry"] --> C["Customer<br/>+ deal"] --> D["Quote"] --> E["Contract"] --> F["Revenue"]
 ```
 
-**시트 11개**
+Inquiries from the mailbox and the landing page are first collected in one company sheet, and the CRM picks them up from there.
 
-| 시트 | 내용 | ID |
-|---|---|---|
-| USERS | 영업 담당자 | USR- |
-| ACCOUNTS | 고객사 | ACC- |
-| CONTACTS | 고객사 담당자 | CON- |
-| LEADS | 도입문의 | LEAD- |
-| OPPORTUNITIES | 영업건 | OPP- |
-| QUOTES | 견적 | QUO- |
-| CONTRACTS | 계약·운영 | CTR- |
-| SALES | 매출 | SAL- |
-| ACTIVITIES | 활동이력 | ACT- |
-| PRODUCTS | 상품·단가 | PRD- |
-| CODE_MASTER | 코드값 | COD- |
+Customers and deals are kept apart, so one customer can come back many times without being entered again.
 
-**코드값** (CODE_MASTER 시트에서 수정)
-
-- 유입경로: 대표메일 / 랜딩페이지 / 기타
-- 고객유형: 기업 / 학교 / 기관 / 기타
-- 고객상태: 잠재 / 기존 / 휴면
-- 영업단계: 신규문의 → 초기연락 → 상담 → 소개/옵션안내 → 견적 → 계약협의 → 계약완료 → 운영 → 종료
-- 실패사유: 가격 / 경쟁사 선정 / 일정 불일치 / 내부 사정 / 사업 취소 / 연락 두절 / 기타
-- 견적상태: 작성 / 전달 / 수정 / 최종
-- 운영상태: 운영예정 / 운영중 / 운영종료
-- 활동유형: 전화 / 이메일 / 미팅 / 문자·메신저 / 기타
-
----
-
-## 4. 자동으로 처리되는 것
-
-손으로 입력하지 않아도 되는 값들입니다.
-
-- **누적 계약금액·누적 매출** — 고객사 시트에 저장하지 않고 계약·매출에서 매번 계산. 계약금액을 고치면 고객사 숫자도 같이 바뀝니다
-- **최근 접점일** — 활동을 남기면 고객사에 자동 반영
-- **영업단계 변경 이력** — 단계를 옮기면 활동이력에 한 줄 자동 기록
-- **문의 상태** — 영업건 단계를 옮기면 연결된 문의 상태도 따라감
-- **계약 등록 시** — 영업건 계약완료 + 매출 행 생성 + 고객사 기존고객 전환
-- **운영 상태** — 시작일이 지나면 운영중, 종료일이 지나면 운영종료 (매일 자동)
-- **휴면 전환** — 최근 접점 후 6개월이 지나고 진행 영업건이 없는 기존고객 (매월 1일)
-- **Follow-up 메일** — 기한이 된 다음 액션을 담당자별로 정리해 매일 아침 발송
-
----
-
-## 5. 파일 구성
-
-**스크립트 11개**
-
-| 파일 | 역할 |
-|---|---|
-| `Code.gs` | 웹 앱 진입점(doGet/doPost), 트리거 설치, Gmail·랜딩폼 연동 |
-| `Config.gs` | 시트 스키마, 코드값, 단계별 확도 |
-| `Utils.gs` | 시트 접근, ID 채번, 공통 CRUD, 검증, 실행 단위 캐시 |
-| `Setup.gs` | 초기화, 샘플 데이터 생성/삭제, 시트 메뉴 |
-| `LeadService.gs` | 도입문의 등록·배정·상태·중복확인·전환 |
-| `AccountService.gs` | 고객사·담당자, 집계, 휴면 전환, 통합검색 |
-| `OpportunityService.gs` | 영업건, Pipeline, 단계 변경, 실패 처리 |
-| `QuoteService.gs` | 견적 계산·저장, 견적서 PDF |
-| `ContractService.gs` | 계약·운영·매출 집계 |
-| `ActivityService.gs` | 활동이력, Follow-up, 알림 메일 |
-| `DashboardService.gs` | 대시보드, 전환 분석 |
-
-**HTML 1개** — `index.html` (CSS·화면 렌더링·서버 호출 포함)
-
-> 기획서 29항은 화면을 페이지별 HTML로 나누도록 되어 있지만, Apps Script는 HTML 파일 간에
-> 스크립트 스코프가 이어지지 않아 한 파일로 합쳤습니다. 페이지별 렌더 함수(`PAGE.dash`,
-> `PAGE.lead` …)로 구분되어 있어 나중에 나누기 쉽습니다.
-
----
-
-## 6. 설치
-
-### 방법 A — 샘플 데이터가 든 스프레드시트로 시작 (권장)
-
-1. `영업CRM_DB.xlsx` 를 드라이브에 업로드
-2. 파일을 열고 **파일 → Google 스프레드시트로 저장** (xlsx인 채로는 스크립트를 붙일 수 없음)
-3. `USERS` 시트에서 `USR-000001`의 email을 본인 계정으로 변경 (userId는 그대로 둘 것)
-4. **확장 프로그램 → Apps Script**
-5. 스크립트 파일 11개, HTML 파일 `index` 생성 후 내용 붙여넣기 (이름에 확장자는 넣지 않음)
-6. 저장 → 바로 7번(배포)으로
-
-### 방법 B — 빈 시트에서 시작
-
-1. 빈 스프레드시트 생성 → **확장 프로그램 → Apps Script**
-2. 파일 12개 붙여넣기
-3. 편집기에서 `Setup.gs` 를 연 뒤 함수 목록에서 **`initCrm`** 실행 → 권한 승인
-   (함수 목록에는 현재 열려 있는 파일의 함수만 나옵니다)
-4. 스프레드시트로 돌아가 새로고침 → 상단 **영업 CRM** 메뉴 → **② 샘플 데이터 생성**
-   (실제 운영을 시작할 때는 **샘플 데이터 삭제**)
-
-### 배포
-
-7. 편집기 오른쪽 위 **배포 → 새 배포 → 톱니바퀴 → 웹 앱**
-8. 실행 계정 **나** / 액세스 권한 **Google Workspace 내 사용자** (개인 계정이면 **나만**)
-9. 나오는 URL이 CRM 주소
-
-테스트 중에는 **배포 → 배포 테스트** 를 쓰면 코드를 고칠 때마다 새로 배포하지 않아도 새로고침으로 반영됩니다.
-정식 배포한 뒤 코드를 고쳤다면 **배포 관리 → 연필 → 버전 '새 버전'** 으로 저장해야 반영됩니다.
-
----
-
-## 7. 선택 설정
-
-프로젝트 설정 → 스크립트 속성에 등록하면 해당 기능이 켜집니다. 비워두면 나머지는 정상 동작합니다.
-
-| 키 | 용도 |
-|---|---|
-| `QUOTE_TEMPLATE_ID` | 견적서 Google Docs 템플릿 ID. 본문에 `{{고객사}}` `{{총액}}` 등 자리표시자를 넣어둡니다 |
-| `CRM_ROOT_FOLDER_ID` | 견적서 PDF를 저장할 Drive 루트 폴더. 고객사명 폴더가 자동 생성됩니다 |
-| `LEAD_GMAIL_LABEL` | 대표메일에서 문의를 읽어올 Gmail 라벨 (기본 `CRM/도입문의`) |
-| `WEBHOOK_TOKEN` | 랜딩페이지가 doPost로 문의를 보낼 때 쓰는 토큰 |
-
-`Config.gs`의 `SPREADSHEET_ID` 는 스크립트를 스프레드시트에 묶지 않고 따로 만든 경우에만 채웁니다.
-
-**자동 실행**은 `installTriggers()` 를 한 번 실행하면 등록됩니다.
-매일 08:30 Follow-up 메일, 매일 00:10 운영 상태 갱신, 매월 1일 휴면 전환.
-Gmail 자동 등록을 쓴다면 `importLeadsFromGmail` 을 10분 간격 트리거로 따로 걸어 주세요.
-
----
-
-## 8. 문의 인입 두 경로
-
-### 랜딩페이지
-배포 URL로 아래 JSON을 POST하면 도입문의가 등록됩니다. 제품팀에 웹훅 연결을 요청하는 방식이 가장 깔끔합니다.
-
-```json
-{
-  "token": "WEBHOOK_TOKEN 값",
-  "company": "ABC대학교",
-  "accountType": "학교",
-  "name": "김서연",
-  "phone": "010-1234-5678",
-  "email": "seoyeon@abc.ac.kr",
-  "product": "구름EDU",
-  "message": "2학기 코딩테스트 플랫폼 도입 문의"
-}
+```mermaid
+erDiagram
+    ACCOUNTS ||--o{ CONTACTS : has
+    ACCOUNTS ||--o{ OPPORTUNITIES : has
+    LEADS |o--o| OPPORTUNITIES : "becomes"
+    OPPORTUNITIES ||--o{ QUOTES : has
+    OPPORTUNITIES ||--o{ TASKS : has
+    OPPORTUNITIES ||--o{ ACTIVITIES : has
+    OPPORTUNITIES ||--o| CONTRACTS : "is signed as"
+    CONTRACTS ||--o{ SALES : creates
 ```
 
-연결이 어려우면, 랜딩 폼 제출이 대표메일로도 오게 해서 아래 메일 경로 하나로 합칠 수 있습니다.
+Each box is one sheet. Three more sheets hold the staff (`USERS`), price list (`PRODUCTS`) and drop-down values (`CODE_MASTER`).
 
-### 대표메일
-Gmail 필터로 `to:contact@goorm.io` 에 `CRM/도입문의` 라벨을 붙이고, `importLeadsFromGmail` 을 트리거로 돌립니다.
+### Things nobody has to type
 
-두 가지를 미리 알아두셔야 합니다.
+| When | What happens |
+|---|---|
+| Every 10 minutes | New rows in the company inquiry sheet become inquiries. Known ones are updated, not added twice |
+| An inquiry is converted | The CRM looks for the same company first, then adds a customer and a deal, or only a deal |
+| A deal changes stage | The change is written to its history, and the inquiry follows |
+| A contract is saved | The deal is won, revenue is recorded, and the company becomes an existing customer |
+| Every morning around 8:30 | Each salesperson gets an email with late and due follow-ups |
+| Every night | Contracts switch to *running* or *ended* by their dates |
+| Every month | Customers with no contact for 6 months and no open deal become *dormant* |
 
-- **읽을 수 있는 건 스크립트를 실행하는 계정의 메일함뿐입니다.** 대표메일이 그룹이고 본인 계정으로 전달돼 들어오면 그대로 되지만, 위임(delegation)으로 보고 있는 공용 계정이라면 읽지 못합니다. 이 경우 그 계정으로 배포하거나 그룹 멤버로 추가해야 합니다.
-- **파싱은 완벽하지 않습니다.** 랜딩 폼과 달리 메일은 사람이 자유롭게 씁니다. 본문에서 `회사명:` `담당자:` `연락처:` 패턴을 찾고, 없으면 보낸사람 주소와 제목으로 채웁니다. 값이 비거나 "미확인"으로 들어올 수 있지만, 놓치는 것보다는 일단 등록하고 담당자가 채우는 편이 낫다는 판단입니다.
+Totals such as a customer's revenue are never stored. They are worked out from the contracts each time, so they can't drift.
 
----
+<details>
+<summary><b>Stages and win chance used for the forecast</b></summary>
 
-## 9. 운영 규칙
+| Stage | Chance |
+|---|---|
+| New inquiry | 10% |
+| First contact | 15% |
+| Consultation | 20% |
+| Proposal / options | 35% |
+| Quote | 50% |
+| Negotiation | 80% |
+| Contract signed, running, ended | 100% |
 
-- **ID 컬럼은 절대 수정하지 않습니다.** 시트끼리 이 값으로 서로를 참조합니다
-- 데이터 수정은 시트가 아니라 **CRM 화면에서** 하는 것을 원칙으로 합니다. 시트를 직접 고치면 연관된 집계나 상태가 함께 바뀌지 않습니다
-- 행을 지울 일이 있으면 화면에서 상태를 '실패' 등으로 바꾸고 남겨두는 편이 낫습니다. 이력이 전환율 계산의 분모입니다
-- 권한은 USERS 시트의 `role` 로 관리합니다 (영업 / 관리자)
+</details>
 
----
+## Set It Up
 
-## 10. 구축 범위
+You need a Google Workspace account. There is no server to run.
 
-| Phase | 내용 | 상태 |
-|---|---|---|
-| 1 · 고객 데이터 통합 | 로그인, 대시보드, 도입문의, 고객사, 담당자, 통합검색, 영업건, 활동이력, 권한 | 구현 |
-| 2 · 계약/매출 | 견적, 견적서 생성, 계약, 운영, 매출 집계 | 구현 |
-| 3 · 자동화 | 대표메일·랜딩폼 자동 등록, Follow-up 알림, 운영상태·휴면 배치 | 구현 |
-| 3 · 자동화 (남은 것) | Google Calendar 연동, 계약서 Drive 자동 연결(현재 URL 수동 입력), Google Chat 알림(현재 Gmail) | 미구현 |
+1. Make an empty Google Sheet, then open **Extensions → Apps Script**.
+2. Put the files from [`files/`](files) in the project. With [clasp](https://github.com/google/clasp), set your own script ID in `.clasp.json` and run `clasp push`.
+3. In `Setup.js`, run **`initCrm`** once and allow access. It makes the sheets, drop-down values and price list.
+4. Reload the sheet. In the new **영업 CRM** menu, choose **② 샘플 데이터 생성** to fill it with sample data. Before real use, **샘플 데이터 삭제** clears it. It empties the customer, deal, contract and history sheets completely, so never run it once real records are in.
+5. Choose **트리거 설치** in the same menu to turn on the automatic jobs.
+6. **Deploy → New deployment → Web app**. The address you get is the CRM.
 
----
+The app runs as the person who opens it, so each user needs edit access to the sheet.
 
-## 11. 아직 정하지 못한 것
+<details>
+<summary><b>Optional settings (Script Properties)</b></summary>
 
-시윤님과 확인이 필요한 항목입니다.
+| Key | What it turns on |
+|---|---|
+| `INBOUND_SPREADSHEET_ID`, `INBOUND_SHEET_NAME` | Reads inquiries from another spreadsheet. Without them, the `INBOUND_RAW` tab is used |
+| `QUOTE_TEMPLATE_ID`, `CRM_ROOT_FOLDER_ID` | Makes quote PDFs from a Google Docs template and saves them in Drive |
+| `WEBHOOK_TOKEN` | Password for sending inquiries straight to the app with `doPost`. Set it before you use that route |
+| `LEAD_GMAIL_LABEL` | Label for the older Gmail import, which is now only a backup |
 
-1. **매출 인식 기준** — 현재는 계약일 기준으로 계약금액 전액을 한 번에 인식합니다(기획서 22항). 운영기간으로 나눠 월별 인식하는 방식이 맞다면 `ContractService.createContract` 에서 매출 행을 여러 개 만들도록 바꿔야 하고, 대시보드의 '이번달 매출' 숫자가 크게 달라집니다
-2. **대시보드 '예상 매출' vs 매출 화면의 '이번달 매출'** — 기획서에서 같은 8,500만원으로 적혀 있지만 성격이 다른 값입니다. 지금은 전자를 파이프라인 가중 예상액, 후자를 확정 매출로 구분해 두었습니다
-3. **랜딩페이지 폼 필드 스펙** — 웹훅으로 갈지 메일 파싱으로 갈지, 제품팀 협의 필요
-4. **견적서 템플릿** — 기존 견적서 자동화(7월 인턴 결과물)를 그대로 쓸지, 이 CRM 안에서 새로 만들지
-5. **제품팀·인프라·보안 협업 요청** — 영업건에 필드로 둘지, 활동이력 메모로 둘지
+</details>
 
----
+## Files
 
-## 12. 알려진 제약
+```text
+files/
+├── index.html              # all pages and styles
+├── WorkflowUI.html         # the Today page
+├── Code.js                 # entry point, timed jobs, webhook
+├── Config.js               # sheet columns, drop-down values, win chances
+├── Setup.js                # first setup, sample data, sheet menu
+├── Utils.js                # reading and writing sheets, IDs, checks, cache
+├── LeadService.js          # inquiries, inbound sync, conversion
+├── AccountService.js       # customers, contacts, search, dormant customers
+├── OpportunityService.js   # deals and stages
+├── QuoteService.js         # quotes and quote PDFs
+├── ContractService.js      # contracts, operation, revenue
+├── ActivityService.js      # history, tasks, morning email
+├── DashboardService.js     # dashboard and conversion
+└── ExportService.js        # CSV and PDF export
+```
 
-- Apps Script 웹 앱은 첫 로딩이 2~4초 정도 걸립니다. 데이터가 수천 건을 넘어가면 시트 읽기가 병목이 되므로, 그 시점에는 별도 DB로 옮기는 것을 검토해야 합니다
-- 동시에 같은 행을 수정하면 나중에 저장한 쪽이 이깁니다. 영업 담당별로 다루는 고객사가 갈리는 구조라 실무상 충돌 가능성은 낮습니다
-- 첨부파일은 Drive URL로만 연결합니다. 파일 자체를 CRM이 보관하지 않습니다
+`영업CRM_DB_v2.xlsx` is a ready-made database with sample data, if you would rather start from a filled sheet.
+
+## Good to Know
+
+- **Speed.** The first load takes about 2 to 4 seconds. With many thousands of rows, a real database would be the better choice.
+- **Two people, one row.** If two people edit the same record at once, the later save wins.
+- **Revenue date.** The full contract amount counts on the signing date. It is not spread over the contract period.
+- **Not built yet.** Google Calendar, automatic links to contract files in Drive, and Google Chat alerts.
+
+## Who Made It
+
+[seoseohee](https://github.com/seoseohee) built the first working version: the data model, inquiry-to-revenue flow, dashboard and automatic jobs. [ghdtjdud](https://github.com/ghdtjdud) then added the inquiry sheet sync, the Today page, the pre-contract panel and the quote tool link, and restyled the dashboard.
